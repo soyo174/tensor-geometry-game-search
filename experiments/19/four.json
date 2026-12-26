@@ -1,0 +1,155 @@
+{
+  "target_orbits": 52976,
+  "edges": 181,
+  "states": 12998,
+  "total": {
+    "down": 764,
+    "equal": 6291073,
+    "up": 2096770
+  },
+  "other_openings": [
+    2,
+    2,
+    2
+  ],
+  "by_size": [
+    {
+      "size": 1,
+      "down": 0,
+      "equal": 22,
+      "up": 1
+    },
+    {
+      "size": 2,
+      "down": 0,
+      "equal": 232,
+      "up": 21
+    },
+    {
+      "size": 3,
+      "down": 0,
+      "equal": 1561,
+      "up": 210
+    },
+    {
+      "size": 4,
+      "down": 0,
+      "equal": 7525,
+      "up": 1330
+    },
+    {
+      "size": 5,
+      "down": 0,
+      "equal": 27664,
+      "up": 5985
+    },
+    {
+      "size": 6,
+      "down": 0,
+      "equal": 80598,
+      "up": 20349
+    },
+    {
+      "size": 7,
+      "down": 0,
+      "equal": 190893,
+      "up": 54264
+    },
+    {
+      "size": 8,
+      "down": 0,
+      "equal": 374034,
+      "up": 116280
+    },
+    {
+      "size": 9,
+      "down": 0,
+      "equal": 613700,
+      "up": 203490
+    },
+    {
+      "size": 10,
+      "down": 0,
+      "equal": 850136,
+      "up": 293930
+    },
+    {
+      "size": 11,
+      "down": 0,
+      "equal": 999362,
+      "up": 352716
+    },
+    {
+      "size": 12,
+      "down": 0,
+      "equal": 999362,
+      "up": 352716
+    },
+    {
+      "size": 13,
+      "down": 0,
+      "equal": 850136,
+      "up": 293930
+    },
+    {
+      "size": 14,
+      "down": 3,
+      "equal": 613697,
+      "up": 203490
+    },
+    {
+      "size": 15,
+      "down": 24,
+      "equal": 374013,
+      "up": 116277
+    },
+    {
+      "size": 16,
+      "down": 84,
+      "equal": 190830,
+      "up": 54243
+    },
+    {
+      "size": 17,
+      "down": 168,
+      "equal": 80493,
+      "up": 20286
+    },
+    {
+      "size": 18,
+      "down": 210,
+      "equal": 27559,
+      "up": 5880
+    },
+    {
+      "size": 19,
+      "down": 168,
+      "equal": 7462,
+      "up": 1225
+    },
+    {
+      "size": 20,
+      "down": 84,
+      "equal": 1540,
+      "up": 147
+    },
+    {
+      "size": 21,
+      "down": 22,
+      "equal": 231,
+      "up": 0
+    },
+    {
+      "size": 22,
+      "down": 1,
+      "equal": 22,
+      "up": 0
+    },
+    {
+      "size": 23,
+      "down": 0,
+      "equal": 1,
+      "up": 0
+    }
+  ]
+}
