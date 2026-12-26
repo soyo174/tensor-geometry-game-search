@@ -1,0 +1,87 @@
+{
+  "inputs_per_protocol": 81,
+  "three": {
+    "distinct_trees": 20,
+    "K2": 4,
+    "families": 4845,
+    "min_K1": 5
+  },
+  "two": {
+    "distinct_trees": 18,
+    "K2": 5,
+    "families": 8568,
+    "min_K1": 6
+  },
+  "two_constructions": [
+    {
+      "n": 3,
+      "K": 4,
+      "inputs": 18
+    },
+    {
+      "n": 4,
+      "K": 6,
+      "inputs": 32
+    },
+    {
+      "n": 5,
+      "K": 7,
+      "inputs": 50
+    },
+    {
+      "n": 6,
+      "K": 8,
+      "inputs": 72
+    },
+    {
+      "n": 7,
+      "K": 10,
+      "inputs": 98
+    },
+    {
+      "n": 8,
+      "K": 11,
+      "inputs": 128
+    },
+    {
+      "n": 9,
+      "K": 12,
+      "inputs": 162
+    },
+    {
+      "n": 10,
+      "K": 14,
+      "inputs": 200
+    },
+    {
+      "n": 11,
+      "K": 15,
+      "inputs": 242
+    },
+    {
+      "n": 12,
+      "K": 16,
+      "inputs": 288
+    },
+    {
+      "n": 13,
+      "K": 18,
+      "inputs": 338
+    },
+    {
+      "n": 14,
+      "K": 19,
+      "inputs": 392
+    },
+    {
+      "n": 15,
+      "K": 20,
+      "inputs": 450
+    },
+    {
+      "n": 16,
+      "K": 22,
+      "inputs": 512
+    }
+  ]
+}
