@@ -1,0 +1,21 @@
+{
+  "order_tests": {
+    "n1": 1,
+    "residuals": 4823,
+    "unbounded_length": 12842,
+    "bounded_first": 38526,
+    "antichain_length": 6902,
+    "isotone_functions": 1104,
+    "commuting_functions": 286,
+    "n2": 2,
+    "n3": 7,
+    "n4": 40,
+    "n5": 357
+  },
+  "binary_games": {
+    "games": 4096,
+    "strict_P": 768,
+    "strict_Q": 456,
+    "separate_false_positive": 252
+  }
+}

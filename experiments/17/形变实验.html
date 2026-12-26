@@ -1,0 +1,184 @@
+<!DOCTYPE html><html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>主动权与反先 · 第十七稿实验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f3;color:#193539;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif;--a:#035f5c;--b:#a14121;--d:#d6e1dc}main{max-width:1060px;padding:32px 26px 48px;margin:auto}
+h1,h2,h3,p{margin:0}h1,h2{font-family:"Songti SC",SimSun,serif}h1{color:#063f40;font-size:clamp(26px,4vw,36px);letter-spacing:.025em}h2{font-size:21px;margin-bottom:.35em}p{max-width:60em}small,.note,summary{font-size:14px;color:#45615e}header small{letter-spacing:.15em;font-weight:bold;color:var(--a)}.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:13px}
+button,select{font:inherit;background:#fff;border:1px solid #adbfba;border-radius:6px;color:inherit;padding:6px 11px;cursor:pointer;max-width:100%;min-height:37px}button:hover{background:#ebf2ee}button[aria-pressed=true]{background:var(--a);color:white;border-color:var(--a)}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #d58836;outline-offset:2px}details{margin-top:12px}summary{cursor:pointer;color:var(--a);font-weight:700}details p{font-size:14px;padding-top:.4em}
+.grid{display:grid;grid-template-columns:36% 1fr;gap:16px;margin:18px auto}section{background:white;padding:21px;border:1px solid var(--d);border-radius:10px;min-width:0}section+section.full{margin-top:16px}
+#graph{margin:10px auto 4px;width:min(100%,305px);position:relative;aspect-ratio:300/220}svg{width:100%;display:block}.v{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:3px solid white;font-weight:700;font-size:19px;width:45px;height:45px;padding:0;color:white;box-shadow:0 0 0 1px #0002}.v.p{background:var(--a);color:#fff}.v.q{background:var(--b);color:#fff}.v:hover{box-shadow:0 0 0 2px #f6bc77}
+.center{text-align:center}.p{color:var(--a)}.q{color:var(--b)}#edgebar{gap:6px;margin-top:8px}#edgebar button{font-size:14px;padding:5px 10px;min-width:48px}#edgebar button[aria-pressed=true]{background:#385950}#edgebar button[aria-pressed=false]{border-style:dashed}
+#signs,#prep{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:13px 0}article{background:#f3f6f4;border-radius:5px;padding:11px 10px}article.p{background:#e3f1ec}article.q{background:#f9eae2}article b{display:block;font-size:21px;line-height:1.55}article small{color:inherit}
+hr{margin:20px 0;border:0;border-top:1px solid var(--d)}#branch{display:block;margin:6px 0 12px;width:100%}#verdict{font-weight:bold}#reason{padding:10px 13px;margin-top:10px;border-left:3px solid var(--b);background:#faf6ed;font-size:14px}#reason:empty{display:none}
+table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}td,th{border-bottom:1px solid var(--d);padding:7px 12px}td:not(:first-child),th:not(:first-child){text-align:center}th{color:#214a48;background:#f3f6f4}tr.p{background:#edf7f2}tr.q{background:#fff2e9}.scroll{overflow-x:auto;margin-top:12px}#prep article{font-variant-numeric:tabular-nums;color:var(--a)}.check{color:var(--a);cursor:pointer;font-weight:bold}input{accent-color:var(--a)}footer{margin-top:20px;color:#45615e;font-size:13px}
+@media(max-width:760px){h1{font-size:clamp(21px,6.4vw,26px)}main{padding:20px 12px}.grid{grid-template-columns:1fr;gap:12px}section{padding:15px}article{padding:9px 7px}article b{font-size:18px}article small{font-size:13px}td,th{padding:6px;font-size:13px}#prep{grid-template-columns:1fr}#prep article{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px}}
+</style>
+<main>
+<header><small>博弈决策的张量几何　/　17　/　离线实验</small>
+<h1>多拿一点，能保住更多吗？</h1>
+<p>先试三点反例，比较乙交出 1、交出 3 和甲等待一轮的差别。再试五点路径，看反先需要几轮准备。</p></header>
+<div class="bar" id="presets"><button data-preset="0">三点反例</button><button data-preset="1">五点路径</button><button data-preset="2">五环</button><button data-preset="3">四点星图</button></div>
+<details><summary>查看每轮规则与判断标准</summary>
+<p>乙先行动。乙可点名甲持有的一条边，甲必须交出其中一个端点。乙也可放行。若放行，甲可以等待、交出一个自己的点，或点名乙持有的一条边，由乙选择交出其中一个端点。每轮至多转移一点。</p>
+<p>固定终点，一项检验要求在同一份后续计划中，以给定费用补足一组位置。对手无论怎样选择，一方都能让自己的旧保证全部保留、对方没有新保证，且至少一项严格变好，便能强制有利形变。还要排除所有走法都发生同一方向的情形。</p></details>
+<div class="grid">
+<section><h2>设置起点</h2>
+<div class="bar"><label>顶点数 <select id="n"><option>3</option><option>4</option><option>5</option></select></label><label>剩余轮数 <select id="h"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label></div>
+<div id="graph"></div><p class="center note"><b class="p">● 甲</b>　<b class="q">● 乙</b>　点击顶点交换归属</p>
+<hr><b>可点名的边</b>　<small>点击添加或移除</small><div class="bar" id="edgebar"></div>
+</section>
+<section aria-live="polite"><h2>谁能迫使对方让步？</h2>
+<p class="note">从当前起点考察第一轮。三种检验使用相同的行动树。</p>
+<div id="signs"></div>
+<p class="note">“含两点”也检查单点。“全部组合”检查所有非空子集。“均无”表示双方均无严格几何主动权。</p>
+<hr><h2>走完这一轮</h2><label for="branch">选择一条实际走法</label><select id="branch"></select>
+<p id="verdict"></p><p id="path"></p><p id="reason"></p></section></div>
+<section class="full"><h2>双方为每组位置支付的最低补足费</h2>
+<p class="note">每缺一个位置付 1。费用越少越好。每行都按最坏应手独立求解，箭头从起点指向选定的后继。单条路线有利，还需检查对手的其他选择才知道能否强制。</p>
+<div class="bar"><label class="check"><input type="checkbox" id="changes"> 只显示变化项</label><span class="note" id="tally"></span></div>
+<div class="scroll"><table><thead><tr><th>位置组</th><th>甲的费用</th><th>乙的费用</th><th>有利于</th></tr></thead><tbody id="fees"></tbody></table></div></section>
+<section class="full"><h2>甲需要准备几轮？</h2>
+<p class="note">这里回到原起点，仅看单点保证，不受上面的剩余轮数限制。每种目标列出一个最优保留集，准备期间只须交出其余原有位置。准备时间不包含兑现轮数。</p><div id="prep"></div>
+<p class="note" id="stable"></p></section>
+<footer>第 17 稿 · 第 24 至 32 页　｜　所有局面均在本机按规则重新计算，刷新即可复位。</footer></main>
+<script id="solver">
+function arena(n,code) {
+  const V=(1<<n)-1, masks=Array.from({length:V+1},(_,i)=>i);
+  const pts=Array.from({length:n},(_,i)=>1<<i);
+  const bits=u=>pts.filter(x=>x&u), count=masks.map(u=>bits(u).length);
+  const E=pts.flatMap((x,i)=>pts.slice(i+1).map(y=>x+y));
+  const edges=E.filter((e,i)=>code>>i&1);
+  const inner=masks.map(u=>edges.filter(e=>(u&e)===e));
+  const closed=masks.map(u=>edges.reduce((r,e)=>u&e?r|e:r,u));
+  // 乙选行、甲选行动，乙再选择一个后继。每个单元素数组表示无需再选择。
+  const rows=masks.map(a=>[
+    ...inner[a].map(e=>bits(e).map(x=>[a^x])),
+    [...inner[V^a].map(e=>bits(e).map(x=>a|x)),[a],...bits(a).map(x=>[a^x])]
+  ]);
+  const reach=rows.map(r=>[...new Set(r.flat(2))]);
+  const goals=masks.slice(1).sort((a,b)=>count[a]-count[b]||a-b);
+  const value=[masks.map(a=>masks.map(s=>count[a&s]))];
+  for(let h=1;h<=4;h++) {
+    const prev=value[h-1];
+    value.push(rows.map(r=>masks.map(s=>{
+      let bestQ=Infinity;
+      for(const row of r){
+        let bestP=-1;
+        for(const opt of row){
+          let worst=prev[opt[0]][s];
+          if(opt.length===2) worst=Math.min(worst,prev[opt[1]][s]);
+          if(worst>bestP) bestP=worst;
+        }
+        if(bestP<bestQ) bestQ=bestP;
+      }
+      return bestQ;
+    })));
+  }
+  function directions(a,h) {
+    const base=value[h][a], next=value[h-1];
+    const labels=reach[a].map(t=>{
+      let plus=0,minus=0;
+      for(const s of goals) {
+        if(next[t][s]>base[s]) plus|=1<<(count[s]-1);
+        if(next[t][s]<base[s]) minus|=1<<(count[s]-1);
+      }
+      return {t,plus,minus};
+    });
+    return [1,2,n].map(k=>{
+      const U=(1<<k)-1, d=[];
+      for(const b of labels) d[b.t]=Number(Boolean(b.plus&U))-Number(Boolean(b.minus&U));
+      if(reach[a].some(t=>d[t]!==1)&&rows[a].every(row=>row.some(opt=>opt.every(t=>d[t]===1)))) return 1;
+      if(reach[a].some(t=>d[t]!==-1)&&rows[a].some(row=>row.every(opt=>opt.some(t=>d[t]===-1)))) return -1;
+      return 0;
+    });
+  }
+  const depth=[0];
+  for(let u=1;u<=V;u++){
+    depth[u]=Math.max(0,...inner[u].map(e=>1+Math.min(...bits(e).map(x=>depth[u&~closed[x]]))));
+  }
+  function prepare(a,r) {
+    let best=null;
+    for(let i of masks){
+      if((i&a)!==i||inner[i].length||depth[V^closed[i]]<r)continue;
+      if(!best||count[i]>count[best.keep])best={keep:i,cost:count[a^i],safe:V^closed[i]};
+    }
+    return best;
+  }
+  return {V,E,edges,pts,bits,count,inner,rows,goals,value,prepare,directions};
+}
+</script><script>
+const $=id=>document.getElementById(id), label=x=>String(1+Math.log2(x));
+let n,h,code,a,g,paths;
+const presets=[[3,2,2,['12','13']],[5,4,31,['12','23','34','45']],[5,3,3,['12','23','34','45','15']],[4,2,15,['12','13','14']]];
+function name(s){return s?'{'+g.bits(s).map(label).join(', ')+'}':'∅'}
+function pair(e){return g.bits(e).map(label).join('–')}
+function preset(j){
+  let es;[n,h,a,es]=presets[j];g=arena(n,0);
+  code=g.E.reduce((z,e,i)=>z+(es.includes(g.bits(e).map(label).join(''))?1<<i:0),0);
+  $('n').value=n;$('h').value=h;draw();
+}
+function draw(){
+  g=arena(n,code);
+  const coords={};
+  g.pts.forEach((v,i)=>{
+    const u=2*Math.PI*i/n;
+    coords[v]=[150-113*Math.sin(u),110-83*Math.cos(u)+(n===3?13:0)]
+  });
+  const lines=g.edges.map(e=>{
+    const [[x,y],[z,w]]=g.bits(e).map(v=>coords[v]);
+    return '<line x1="'+x+'" y1="'+y+'" x2="'+z+'" y2="'+w+'" stroke="#70918a" stroke-width="3"/>';
+  });
+  $('graph').innerHTML='<svg aria-hidden="true" viewBox="0 0 300 220">'+lines.join('')+'</svg>';
+  for(const v of g.pts){
+    const [x,y]=coords[v],b=document.createElement('button');
+    b.className='v '+(a&v?'p':'q');b.textContent=label(v);b.style.left=x/3+'%';b.style.top=y/2.2+'%';
+    b.setAttribute('aria-label',label(v)+' 归'+(a&v?'甲':'乙')+'，点击交换归属');
+    b.onclick=()=>{a^=v;draw();$('graph').querySelectorAll('button')[Math.log2(v)].focus({preventScroll:true})};$('graph').append(b);
+  }
+  $('edgebar').replaceChildren();
+  g.E.forEach((e,i)=>{
+    const b=document.createElement('button');b.textContent=pair(e);b.setAttribute('aria-pressed',String(!!(code>>i&1)));
+    b.onclick=()=>{code^=1<<i;draw();$('edgebar').children[i].focus({preventScroll:true})};$('edgebar').append(b)
+  });
+  const dirs=g.directions(a,h);
+  $('signs').innerHTML=dirs.map((d,k)=>'<article class="'+(d===1?'p':d===-1?'q':'')+'"><small>'+['仅单点','含两点','全部组合'][k]+'</small><b>'+['乙主动','均无','甲主动'][1+d]+'</b></article>').join('');
+  paths=[];const add=(s,t)=>paths.push({s,t});
+  for(const e of g.inner[a]) for(const x of g.bits(e)) add('乙点名 '+pair(e)+'，甲交出 '+label(x),a^x);
+  for(const e of g.inner[g.V^a]) for(const x of g.bits(e)) add('乙放行，甲点名 '+pair(e)+'，乙交出 '+label(x),a|x);
+  add('乙放行，甲等待',a);
+  for(const x of g.bits(a))add('乙放行，甲交出 '+label(x),a^x);
+  $('branch').replaceChildren(...paths.map(({s},i)=>new Option(s,i)));
+  $('branch').selectedIndex=0;
+  $('prep').innerHTML=[0,1,2].map(r=>{
+    const d=g.prepare(a,r);
+    return '<article><small>'+['摆脱压力','稳定兑现一次','稳定兑现两次'][r]+'</small><b>'+(d?d.cost+' 轮':'无法保证')+'</b><small>'+(d?'保留 '+name(d.keep):'没有可行保留集')+'</small></article>';
+  }).join('');
+  $('stable').textContent=(dirs[0]===-1?'乙在起点主动，后两栏计算甲稳定反先的最短准备时间。':'起点未受乙方压制，后两栏衡量主动施压所需的准备时间。')+'稳定要求甲在每次兑现后都没有内部边，以免乙紧接着点名。';
+  show();
+}
+function show(){
+  const t=paths[Number($('branch').value)].t;
+  const v=g.value[h][a],w=g.value[h-1][t],up=[],down=[],body=[];
+  for(const s of g.goals){
+    const x=v[s],y=w[s],k=g.count[s];
+    if(y>x)up.push(s);if(y<x)down.push(s);
+    if(x===y&&$('changes').checked)continue;
+    body.push('<tr class="'+(y>x?'p':y<x?'q':'')+'"><td>'+name(s)+'</td><td>'+(k-x)+' → '+(k-y)+'</td><td>'+x+' → '+y+'</td><td>'+(y>x?'甲':y<x?'乙':'不变')+'</td></tr>');
+  }
+  $('fees').innerHTML=body.join('')||'<tr><td colspan="4">所有费用保持不变</td></tr>';
+  $('tally').textContent='共 '+g.goals.length+' 组，甲改善 '+up.length+' 组，乙改善 '+down.length+' 组';
+  $('verdict').textContent=up.length?(down.length?'双方各有改善，形状不可比':'本分支严格有利于甲'):(down.length?'本分支严格有利于乙':'本分支全部检验不变');
+  $('path').textContent='甲持有 '+name(a)+' → '+name(t)+'，剩余 '+(h-1)+' 轮。';
+  $('reason').textContent=down.length&&up.length?'甲在 '+name(up[0])+' 上有了更强的保证，但在 '+name(down[0])+' 上能保证的终局持有数从 '+v[down[0]]+' 降到 '+w[down[0]]+'。':t===a?'等待也会减少剩余轮数。即使归属不变，联合目标的费用仍可能改变。':'对全部位置一起计算，甲能保证的最低持有数'+(v[g.V]===w[g.V]?'仍为 '+v[g.V]:'从 '+v[g.V]+' 变为 '+w[g.V])+'。';
+}
+$('n').onchange=()=>{
+  const edges=g.edges;n=+$('n').value;g=arena(n,0);a&=g.V;
+  code=g.E.reduce((z,e,i)=>edges.includes(e)?z|1<<i:z,0);draw();
+};
+$('h').onchange=()=>{h=+$('h').value;draw()};
+$('changes').onchange=$('branch').onchange=show;
+for(const b of $('presets').children)b.onclick=()=>{ $('changes').checked=false;preset(+b.dataset.preset) };
+preset(0);
+</script></html>
