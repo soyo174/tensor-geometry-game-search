@@ -1,0 +1,39 @@
+@page{size:210mm 297mm;margin:0}
+:root{--ink:#192d34;--green:#095856;--muted:#4e686a;--rust:#994021;--faint:#dbe7e3;--sep:#a9c3bb;--serif:"Noto Serif SC","SimSun",serif;--sans:"Microsoft YaHei","SimHei",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#e3e9e6;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+section{position:relative;width:210mm;height:297mm;background:#fffefb;margin:19px auto;break-after:page;box-shadow:0 1px 13px #264c4420}
+section:last-of-type{break-after:auto}
+header,footer{position:absolute;left:18mm;right:18mm;display:flex;align-items:center;justify-content:space-between;font:13px var(--sans);letter-spacing:.08em;color:var(--muted);height:10mm}
+header{top:7.5mm;border-bottom:1px solid var(--sep)}
+header b{color:var(--green);font-weight:600}
+footer{bottom:6.7mm;border-top:1px solid var(--sep);font-size:12px}
+footer b{font:600 17px Georgia,serif;color:var(--green)}footer b small{font-size:12px;color:#6b7d7b}
+article{position:absolute;left:18mm;right:18mm;top:23mm;display:flow-root;font:17.1px/1.84 var(--serif);font-weight:450;font-kerning:normal;text-align:justify;line-break:strict;word-break:normal}
+article>:first-child{margin-top:0}article>:last-child{margin-bottom:0}h1,h2,h3{color:var(--green);break-after:avoid;text-align:left}
+h2{font:bold 1.5em/1.45 var(--serif);letter-spacing:.01em;margin:0 0 .85em}h3{font:600 1.05em/1.56 var(--sans);margin:1.15em 0 .5em}
+h3.law{border-left:4px solid var(--rust);padding:.14em 0 .14em .62em;background:linear-gradient(90deg,#f7eee7,transparent);color:#733820}
+p{margin:.77em 0}strong{color:#123e41;font-weight:720}li{padding-left:.1em;margin:.45em 0}li::marker{color:var(--rust);font-weight:bold}ol,ul{padding-left:1.35em}
+blockquote{font-family:var(--sans);font-size:.92em;background:#eef4f0;border-left:3px solid var(--green);margin:1.1em 0 0;padding:.66em .95em;color:#234f4e}blockquote p{margin:0}
+table{border-collapse:collapse;width:100%;margin:1em 0;line-height:1.63;font-size:.93em;letter-spacing:0;text-align:left}
+thead{background:#e6f0ec;color:var(--green);font-family:var(--sans);font-size:.98em}
+td,th{padding:.42em .65em;border-bottom:1px solid #d1ddd9}
+th{border-top:1.5px solid #378379;font-weight:600}
+tr:nth-child(even){background:#f7f8f5}tr:last-child td{border-bottom:1px solid #93afa8}
+#sec-2 td:first-child,#sec-42 td:first-child{white-space:nowrap}
+a{color:#13605c;text-decoration:underline;text-decoration-color:#74a69b;text-underline-offset:.18em}
+footer a{text-decoration:none}
+.katex{font-size:1.055em;letter-spacing:0;color:#172f35}
+.eq{width:100%;display:flex;justify-content:center;align-items:center;position:relative;padding:.12em 0;margin:.84em 0;min-height:1.9em}
+.eq>.formula{display:block;max-width:100%}.eq .katex-display{margin:0}.eq .katex{font-size:1.14em;color:#113f43}
+.eq .eqn{position:absolute;right:.1em;color:var(--muted);font:normal .92em Georgia,serif}
+#sec-1{background:linear-gradient(180deg,#f4f8f4 0,#fffefa 55%)}
+#sec-1 header,#sec-1 footer{border-color:#98b8b1}
+#sec-1 h1{font:750 1.77em/1.5 var(--serif);margin:.35em 0 .24em;color:#124944}
+#sec-1 h1+p{margin:0 0 1.25em;color:var(--green);font:1em/1.6 var(--sans);letter-spacing:.04em}
+.plate{height:34mm;width:100%;display:block;overflow:visible;margin:.15em 0 .4em}
+#sec-1 article{top:24mm} #sec-42 td:first-child{font-family:"Consolas",monospace;font-size:.95em} #sec-2 table{font-size:.87em} #sec-2 td:first-child{width:19%} #sec-3 .spark{margin:.9em auto}
+#sec-1 blockquote{font-size:.88em;border:none;border-top:1px solid var(--sep);background:none;padding:.9em 0 0}
+#sec-29 table,#sec-37 table,#sec-2 table{font-size:.87em} #sec-29 td,#sec-29 th,#sec-37 td,#sec-37 th,#sec-2 td{padding:.39em .51em}#sec-34 .spark,#sec-11 .spark{margin:.42em auto}
+.spark{font-family:var(--sans);display:block;width:100%;height:auto;margin:.7em auto}
+@media print{body{background:white}section{box-shadow:none;margin:0;background:#fff}#sec-1{background:#fff}}
+@media screen and (max-width:820px){body{min-width:210mm;margin:0}section{margin:0 auto 5mm}}
