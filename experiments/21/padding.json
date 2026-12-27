@@ -1,0 +1,23 @@
+[
+  {
+    "width_of_added_component": 1,
+    "labelled_base_graphs": 11,
+    "positions_with_target_and_horizon": 8768,
+    "original_successor_differences": 27104,
+    "new_give_singleton_exceptions": 296
+  },
+  {
+    "width_of_added_component": 2,
+    "labelled_base_graphs": 11,
+    "positions_with_target_and_horizon": 35072,
+    "original_successor_differences": 108416,
+    "new_give_singleton_exceptions": 592
+  },
+  {
+    "width_of_added_component": 3,
+    "labelled_base_graphs": 11,
+    "positions_with_target_and_horizon": 140288,
+    "original_successor_differences": 433664,
+    "new_give_singleton_exceptions": 888
+  }
+]

@@ -2,6 +2,8 @@
 
 [论文 PDF，48 页](../../pdf/博弈决策的森林反例与联合检验的树宽阈值.pdf) · [Markdown 原稿](../../markdown/博弈决策的森林反例与联合检验的树宽阈值.md) · [离线阅读版](博弈决策的森林反例与联合检验的树宽阈值.html) · [森林中的 65 个空隙](森林中的65个空隙.html)
 
+**第 42 页勘误。** 引理 15 的差值不变只针对原图中已有的首步。若甲主动交出新分量的点 $u$，单点目标 $\{u\}$ 的差值为 $-1$，删掉该点会改变差值。这种新增首步不能给甲严格主动权。程序 [padding.py](padding.py) 按原始规则复核两种情况，输出见 [padding.json](padding.json)。第 23、29、36 页也补明了省略范围、当前持有与走后保证的下界。
+
 两个 HTML 文件下载到同一目录后可直接打开。在实验页点“回放最慢路径”，再切换“先点独立边，剩 85 轮”，可以看到第七次取得正好用完本来留给末轮的时间。下半页展示的是论文证明得到的阶数分界。
 
 ## 主要结论与验证范围
@@ -32,9 +34,12 @@ g++ -std=c++17 -O3 -fopenmp forest21.cpp -o tmp/forest21.exe
 $env:OMP_NUM_THREADS = '12'
 .\tmp\forest21.exe
 python projection.py
+python padding.py
 python chains.py
 python checks.py
 ```
+
+`padding.py` 枚举 1 至 3 点的 11 张带标号原图，分别附上完全二分图的三种宽度，对 1 至 4 轮逐目标检查 569,184 份原图后继差值。另检查 1,776 个新增自愿交出后继的单点反例。
 
 [上一稿的生成器](../20/forests.py)把森林写到 `../20/tmp/forests.in`。去掉 `-fopenmp` 也可串行复算。程序会更新本目录 CSV 和 JSON。在 Git 仓库中用 `git diff -- forest21.csv chains.json checks.json projection.json traces86.json` 检查变化。
 
