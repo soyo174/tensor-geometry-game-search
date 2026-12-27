@@ -1,0 +1,7 @@
+s=2, n = 4 labelled {'12 02 03 13': 3}
+s=2, n = 5 labelled {'13 02 12 04': 60, '12 04 03 14 23': 12}
+s=2, n = 6 labelled {'02 03 04 12 14 15 24 25 34': 360}
+n 12 subsets checked 4096 s 3 tau 8 v5>v4 []
+n=26 s 4 tau 18 all deletions rank 3, roots 12/13, three witness masks [36738, 36988, 72711]
+n=26 checked 65780 subsets of size 5 switches 0
+n=26 checked 230230 subsets of size 6 switches 0

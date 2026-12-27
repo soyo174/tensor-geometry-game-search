@@ -1,0 +1,15 @@
+n=14 i=3 j=3 frames=1 bases=1225 branches=3054 solutions=0
+n=13 i=1 j=3 frames=1 bases=665 branches=1500 solutions=0
+n=13 i=2 j=3 frames=2 bases=1750 branches=4116 solutions=0
+n=13 i=3 j=3 frames=38 bases=17626 branches=4688 solutions=0
+n=12 i=0 j=3 frames=1 bases=525 branches=5124 solutions=0
+EX 12 1 1 3708 4080 977 945 3983 523 519 2590 1566 511 275 147
+EX 12 1 1 3708 4080 977 945 527 523 519 2574 1550 511 259 131
+EX 12 1 1 3708 4080 465 433 3983 11 7 2590 1566 403 275 147
+EX 12 1 1 3708 4080 465 433 527 11 7 2574 1550 403 259 131
+n=12 i=1 j=1 frames=2 bases=886 branches=7411 solutions=39
+n=12 i=1 j=2 frames=3 bases=1475 branches=9236 solutions=39
+n=12 i=1 j=3 frames=33 bases=8153 branches=9393 solutions=39
+n=12 i=2 j=2 frames=34 bases=9114 branches=12084 solutions=39
+n=12 i=2 j=3 frames=64 bases=18564 branches=12584 solutions=39
+n=12 i=3 j=3 frames=298 bases=50444 branches=13484 solutions=41

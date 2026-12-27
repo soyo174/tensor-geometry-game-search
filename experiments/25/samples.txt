@@ -1,0 +1,1 @@
+induced_subsets 1349 jumps_6 14

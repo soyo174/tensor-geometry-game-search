@@ -1,0 +1,9 @@
+E shared 2 masks [55, 63]
+B shared -1 masks [63]
+B shared 0 masks [63]
+B shared 1 masks [63]
+B shared 2 masks [55, 63]
+B shared 3 masks [63]
+B shared 4 masks [31, 63]
+B shared 5 masks [63]
+two-point profiles 24 of 4096, all as stated

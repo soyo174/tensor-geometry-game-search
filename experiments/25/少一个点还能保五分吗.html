@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';img-src data:">
+<title>少一个点还能保五分吗 · 博弈决策的张量几何 25</title>
+<style>
+:root{--ink:#152f34;--dim:#506467;--t:#005a54;--r:#993611;--line:#ccd9d4;--paper:#fbfaf6;--pale:#deede5;--orange:#fee4cf}
+*{box-sizing:border-box}html{background:#ecf0eb;color:var(--ink);font-family:"Microsoft YaHei",system-ui,sans-serif;font-size:15px}
+body{margin:0}main{max-width:1150px;margin:auto;background:var(--paper);min-height:100vh;padding:26px clamp(14px,4vw,50px) 40px}
+header,.head,.select,.nav,.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header{color:var(--t);justify-content:space-between;font-size:13px;letter-spacing:.09em;border-bottom:1px solid #829f97;padding-bottom:14px;font-weight:600}
+header span{font-family:Georgia,serif;font-size:20px}
+.head{justify-content:space-between;margin:20px 0 6px}h1,h2,h3,p{margin:0}
+h1,h2{font-family:"Noto Serif SC","SimSun",serif;letter-spacing:.02em}h1{font-size:clamp(23px,3.4vw,34px);color:var(--t)}
+h2{font-size:22px;color:var(--t);font-weight:bold}h3{font-size:16px}
+p{line-height:1.75}p.sub,small,.note{color:var(--dim);font-size:13px;line-height:1.78}
+button,select,input{font:inherit;accent-color:var(--t)}select,button{cursor:pointer;background:transparent;border:1px solid var(--line);border-radius:6px;padding:7px 14px;color:var(--t);font-weight:600}
+button:hover,select:hover{background:var(--pale)}button.sel,button.sel:hover,button[aria-pressed=true]{color:white;background:var(--t);border-color:var(--t)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f0a452;outline-offset:3px}
+button:disabled{opacity:.42;cursor:default}.stats{display:grid;grid-template-columns:repeat(4,1fr);margin:20px 0 21px;border:1px solid var(--line);background:white;border-radius:8px;overflow:hidden}
+.stat{padding:16px;border-left:1px solid var(--line)}.stat:first-child{border:0}.stat strong{display:block;font:600 31px/1.2 Georgia,serif;color:var(--t)}.stat:last-child{background:var(--orange)}.stat:last-child strong{color:var(--r)}
+
+.stats{grid-template-columns:repeat(5,1fr);margin:16px 0}.stat:last-child{background:var(--pale)}.stat:last-child strong{color:var(--t)}
+.nav{margin:15px 0}.nav button{font-size:14px;padding:7px 12px}
+#boards{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px}
+.board{position:relative;width:100%;aspect-ratio:460/272;background:white;border:1px solid var(--line);border-radius:8px}
+.board svg{position:absolute;inset:0;width:100%;height:100%}
+.board button{position:absolute;transform:translate(-50%,-50%);border:2px dashed var(--r);padding:0;font:600 clamp(15px,1.8vw,20px)/1 Georgia,serif;color:var(--r);background:#fff8f0;border-radius:50%;width:10.2%;aspect-ratio:1;min-width:30px}
+.board button[aria-pressed=true]{color:white;background:var(--t);border:2px solid var(--t)}
+.board button.share[aria-pressed=true]{background:#745114;border-color:#745114;box-shadow:0 0 0 3px #fbe4b6}
+.board button:hover{box-shadow:0 0 0 4px var(--orange);filter:brightness(1.15)}
+.board button[aria-pressed=false]::after{content:'';position:absolute;height:2px;background:var(--r);left:-6%;top:50%;width:112%;transform:rotate(-37deg)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:22px;padding:14px 0}
+#result{display:flex;border-left:4px solid var(--r);background:var(--orange);padding:14px 18px;gap:17px;align-items:center;margin-top:16px}
+#result.good{background:var(--pale);border-color:var(--t)}
+#loss{font:700 25px/1.25 Georgia,'SimSun',serif;flex-shrink:0;color:var(--r)}.good #loss{color:var(--t)}
+#why{font-size:15px;line-height:1.7}
+h3{color:var(--t);margin:5px 0 6px}
+details{border-top:1px solid var(--line);padding:12px 0;color:var(--dim);line-height:1.7;font-size:14px}
+summary{cursor:pointer;color:var(--t);font-weight:600}
+#edge{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;margin-top:6px;font:15px/1.65 Georgia,serif}
+@media(max-width:720px){#boards,.cols,#edge{grid-template-columns:1fr;gap:8px}.stat{padding:9px 3px;text-align:center}.stat strong{font-size:21px}.stat small{font-size:12px}main{padding-top:15px}.nav{gap:6px}.nav button{padding:7px 9px}#result{gap:9px;align-items:start;flex-direction:column;padding:10px 14px}#loss{font-size:21px}.board button{font-size:16px}header{letter-spacing:.01em}}
+</style></head>
+<body><main>
+<header>博弈决策的张量几何　/　第二十五稿 <span>25 / §5</span></header>
+<div class="head"><h1>少一个点还能保五分吗？</h1></div>
+<p>点选保留的计分目标，看五轮保证分何时超过四轮。图上的线表示回答后的下一问，游戏本身的 138 条边列在页末。</p>
+<div class="nav" aria-label="目标预设">
+<button id="all">全部 26 点</button><button id="one">去掉 U</button><button id="ring">七环</button><button id="z1">七点 Z</button><button id="z2">七点 Z′</button><button id="none">全不计分</button>
+</div>
+<div class="stats" aria-live="polite">
+<div class="stat"><small>计分点</small><strong id="count"></strong></div>
+<div class="stat"><small>安全次数</small><strong id="rank"></strong></div>
+<div class="stat"><small>四轮</small><strong id="v4"></strong></div>
+<div class="stat"><small>五轮</small><strong id="v5"></strong></div>
+<div class="stat"><small>六轮</small><strong id="v6"></strong></div>
+</div>
+<p class="sub">第一问为 R 与 r。左图是收到 R 后的分支，右图是收到 r 后的分支。每个点下方相连的两个点组成下一问，金色点由两条路线共用。虚线圈表示不计分。</p>
+<div id="boards"><div class="board" id="left"></div><div class="board" id="right"></div></div>
+<div id="result" aria-live="polite"><div id="loss"></div><div id="why"></div></div>
+<div class="cols">
+<div><h3>四次安全取得的路线</h3><p id="route"></p></div>
+<div><h3>多等到第六轮</h3><p id="six"></p></div>
+</div>
+<details><summary>为什么要比较四轮和五轮？</summary>
+<p>在主图之外再放一条分离边 ef，甲起初空手。只给所选主图点计分。甲首问 ef 后，所得端点不计分，余下四轮只能取得主图的四轮值。如果五轮值更高，这份名单就能否决该首问。让收到的端点单独计分又能见到严格改善。其他首问由正文的两份七点目标配合 ef 检验。</p>
+<p>原规则允许最后一轮留下冲突。安全取得则要求每步都和已持有点相容。所选目标在游戏图上的最小点覆盖数为 <b id="tau"></b>，它给出原规则保证分的固定上限。</p></details>
+<details><summary>直接查看游戏边与计算方法</summary>
+<p>每条边只列一次。问一条两端都未持有的游戏边，由乙给甲其中一端。切换计分名单不会删除任何游戏边。</p>
+<div id="edge"></div>
+<p>安全次数按式（10）递推。以相容图的最大团求游戏图独立数，计分点数减独立数即最小点覆盖数。式（33）给出前四轮的独立分数。第五轮独立分数另外递推，每次收到一点花一轮，每交出一个与之冲突的点再花一轮。按式（7），上一轮的独立分数加一与覆盖数取小，便是当前轮的原规则值。</p>
+<p>本页完全离线。公式与证明见第二十五稿第 5、6、22 至 28、41 页。</p></details>
+</main><script>
+'use strict';
+const labels=["L","M","A0","A1","U","B0","B1","C0","C1","V","D0","D1","R","r","l","m","a0","a1","u","b0","b1","c0","c1","v","d0","d1"],D=[8633980,8454128,14971857,14971825,60756495,66851339,66851335,60504590,60503566,67105279,66851075,66850947,14929919,67093391,60764686,66859523,16020369,15496081,8646268,8581104,8515568,42188396,25411180,8388607,4255728,2158576],ALL=(1<<26)-1,G=D.map((d,i)=>ALL^d^(1<<i)), $=id=>document.getElementById(id);
+const ix=x=>31-Math.clz32(x&-x),cnt=x=>{let n=0;while(x){x&=x-1;n++}return n};
+const ring=[1,2,15,4,13,12,18].reduce((a,i)=>a|(1<<i),0),presets={all:ALL,one:ALL^16,ring,z1:1576832,z2:65011808,none:0};
+let S=ALL;
+function score(s){
+ const ra=new Map([[0,0]]),al=new Map([[0,0]]),dm=new Map();
+ function alpha(w){
+  if(!al.has(w)){const i=ix(w);al.set(w,Math.max(alpha(w&(w-1)),1+alpha(w&D[i])))}
+  return al.get(w);
+ }
+ function safe(w){
+  if(!ra.has(w)){
+   let best=0;
+   for(let a=w;a;a&=a-1){
+    const i=ix(a);
+    let b=a&G[i];
+    if(!b)continue;
+    const x=1+safe(w&D[i]);if(x<=best)continue;
+    for(;b;b&=b-1){
+     best=Math.max(best,Math.min(x,1+safe(w&D[ix(b)])));
+     if(best===x)break;
+    }
+   }
+   ra.set(w,best);
+  }
+  return ra.get(w)
+ }
+ const rank=safe(s),tau=cnt(s)-alpha(s),k=rank+1;
+ // Six-round value needs p_5. A branch with a surrender costs at least
+ // k+2 rounds for k retained points, so at most one further point is possible.
+ function can(I,h){
+  if(cnt(I)>=k)return true;
+  if(cnt(I)+h<k)return false;
+  const key=I*8+h;
+  if(dm.has(key))return dm.get(key);
+  let good=0;
+  for(let a=s&~I;a;a&=a-1){
+   const i=ix(a),d=1+cnt(G[i]&I);
+   if(d<=h&&can((I&D[i])|(1<<i),h-d)){
+    if(G[i]&good){dm.set(key,true);return true}
+    good|=1<<i;
+   }
+  }
+  dm.set(key,false);return false;
+ }
+ const p5=rank+Number(rank===2&&can(0,5));
+ return [rank,tau,Math.min(tau,rank+1,4),Math.min(tau,rank+1,5),Math.min(tau,p5+1)];
+}
+const nodes=[],edges=[];
+for(let side=0;side<2;side++){
+ const fmt=u=>side?u.toLowerCase():u;
+ const board=$(side?'right':'left');
+ const coords={R:[230,34],L:[124,100],M:[336,100],A0:[71,166],A1:[177,166],C0:[283,166],C1:[389,166],B1:[36,235],U:[124,235],B0:[212,235],D1:[265,235],V:[336,235],D0:[424,235]};
+ const pairs={R:['L','M'],L:['A0','A1'],M:['C0','C1'],A0:['B1','U'],A1:['U','B0'],C0:['D1','V'],C1:['V','D0']};
+ const paths=[];
+ for(const [p,kids] of Object.entries(pairs))for(const q of kids){
+  const [x,y]=coords[p],[a,b]=coords[q],i=labels.indexOf(fmt(p)),j=labels.indexOf(fmt(q));
+  edges.push([i,j]);paths.push('<path id="p'+i+'_'+j+'" d="M'+x+' '+y+' L'+a+' '+b+'" stroke-width="2.5" fill="none"/>');
+ }
+ board.innerHTML='<svg aria-hidden="true" viewBox="0 0 460 272">'+paths.join('')+'</svg>';
+ for(const [key,[x,y]] of Object.entries(coords)){
+   const a=fmt(key),i=labels.indexOf(a),b=document.createElement('button');
+   b.id='n'+a;b.textContent=a;b.style.left=x/4.6+'%';b.style.top=y/2.72+'%';
+   b.className=['U','V'].includes(key)?'share':'';
+   b.onclick=()=>setMask(S^(1<<i));board.append(b);nodes[i]=b
+ }
+}
+function setMask(s){
+ S=s;const [r,t,v4,v5,v6]=score(s);
+ for(let [id,n] of Object.entries({count:cnt(s),rank:r,tau:t,v4,v5,v6}))$(id).textContent=n;
+ const has=i=>!!(s&(1<<i));
+ nodes.forEach((b,i)=>{b.setAttribute('aria-pressed',String(has(i)));b.title=labels[i]+(has(i)?' · 取消计分':' · 恢复计分')});
+ for(const [i,j] of edges){
+   const ok=has(i)&&has(j),p=$('p'+i+'_'+j);p.setAttribute('stroke',ok?'#70988c':'#db9679');
+   p.setAttribute('stroke-dasharray',ok?'none':'5 5')
+ }
+ for(const [id,m] of Object.entries(presets))$(id).setAttribute('aria-pressed',String(m===s));
+ const diff=v5-v4;
+ $('result').className=diff?'':'good';
+ $('loss').textContent=diff?'损失 1 分':'没有损失';
+ $('why').textContent='以这份名单计分，甲首问分离边 ef 后还可保 '+v4+' 分。原本五轮可保 '+v5+' 分。'+(diff?'全部 26 点一起检验，才能排除这一步。':'这份名单不能排除首问 ef。');
+ const miss=[12,13,0,1,14,15,2,3,7,8,16,17,21,22,4,9,18,23,5,6,10,11,19,20,24,25].find(i=>!has(i));
+ if(miss===undefined)$('route').textContent='全部分支都能走完。例如先收到 R，再收到 L、A0，最后问 U 与 B1。若第三答是 A1，最后改问 U 与 B0。';
+ else{
+  const tails=edges.filter(([i,j])=>j===miss).map(([i])=>labels[i]);
+  $('route').textContent=(tails.length?'收到 '+tails.join(' 或 ')+' 后的下一问':'第一问')+'需要 '+labels[miss]+' 计分。'+(tails.length===2?'这一个缺口同时影响两条路线。':'')+'四次安全取得已无法保证。';
+ }
+ $('six').textContent=s===ring?'七环上，五轮最多保 3 分。六轮可以在中间交还一次，再保住 4 分。这是第 41 页的例子。':v6>v5?'多出的一轮允许一次交还改变后续选择。保证分从 '+v5+' 升到 '+v6+'。':'第六轮的保证分仍是 '+v6+'。点选「七环」可以看到交还一次改变分数的例子。';
+}
+for(const [id,m] of Object.entries(presets))$(id).onclick=()=>setMask(m);
+for(const [i,a] of labels.entries()){
+ const adj=labels.filter((_,j)=>j>i&&(G[i]>>j&1));
+ if(!adj.length)continue;
+ const line=document.createElement('div');line.textContent=a+' — '+adj.join('  ');$('edge').append(line)
+}
+setMask(S);
+</script></body></html>

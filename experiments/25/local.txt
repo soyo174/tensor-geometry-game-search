@@ -1,0 +1,11 @@
+six-vertex graphs 32768 admissible 22024 stable 19564 exchange 2460
+E c=2 55 63
+B c=-1 63
+B c=0 63
+B c=1 63
+B c=2 55 63
+B c=3 63
+B c=4 31 63
+B c=5 63
+single cases 1344 failed 11
+ordered pairs 4096 failed 24
