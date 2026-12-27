@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';img-src data:">
+<title>少一个点，损失就消失了吗 · 博弈决策的张量几何 27</title>
+<style>
+:root{--ink:#152f34;--dim:#506467;--t:#005a54;--r:#993611;--line:#ccd9d4;--paper:#fbfaf6;--pale:#deede5;--orange:#fee4cf}
+*{box-sizing:border-box}html{background:#ecf0eb;color:var(--ink);font-family:"Microsoft YaHei",system-ui,sans-serif;font-size:15px}
+body{margin:0}main{max-width:1150px;margin:auto;background:var(--paper);min-height:100vh;padding:26px clamp(14px,4vw,50px) 40px}
+header,.head,.select,.nav,.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header{color:var(--t);justify-content:space-between;font-size:13px;letter-spacing:.09em;border-bottom:1px solid #829f97;padding-bottom:14px;font-weight:600}
+header span{font-family:Georgia,serif;font-size:20px}
+.head{justify-content:space-between;margin:20px 0 6px}h1,h2,h3,p{margin:0}
+h1,h2{font-family:"Noto Serif SC","SimSun",serif;letter-spacing:.02em}h1{text-wrap:balance;font-size:clamp(23px,3.4vw,34px);color:var(--t)}
+h2{font-size:22px;color:var(--t);font-weight:bold}h3{font-size:16px}
+p{line-height:1.75}p.sub,small,.note{color:var(--dim);font-size:13px;line-height:1.78}
+button,select,input{font:inherit;accent-color:var(--t)}select,button{cursor:pointer;background:transparent;border:1px solid var(--line);border-radius:6px;padding:7px 14px;color:var(--t);font-weight:600}
+button:hover,select:hover{background:var(--pale)}button.sel,button.sel:hover,button[aria-pressed=true]{color:white;background:var(--t);border-color:var(--t)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f0a452;outline-offset:3px}
+button:disabled{opacity:.42;cursor:default}.stats{display:grid;grid-template-columns:repeat(4,1fr);margin:20px 0 21px;border:1px solid var(--line);background:white;border-radius:8px;overflow:hidden}
+.stat{padding:16px;border-left:1px solid var(--line)}.stat:first-child{border:0}.stat strong{display:block;font:600 31px/1.2 Georgia,serif;color:var(--t)}.stat:last-child{background:var(--orange)}.stat:last-child strong{color:var(--r)}
+
+#nav,.tools,.heading,.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.tools{margin:14px 0}.tools button{padding:6px 10px;font-size:14px}
+.heading{justify-content:space-between;margin-bottom:8px}#nav{margin:17px 0 12px}
+input{height:27px;min-width:100px;flex:1}#hour{background:var(--t);color:white;padding:4px 12px;border-radius:4px;font-weight:bold;font-size:16px;min-width:85px;text-align:center}
+#nav button{padding:4px 12px;font-size:18px}#nav{margin-bottom:0}
+.panel{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr);gap:25px;align-items:center}
+.left{border-radius:10px;border:1px solid var(--line);background:#fff;min-width:0;overflow:hidden}
+#map{position:relative;width:100%;aspect-ratio:1}
+#map svg{position:absolute;inset:0;display:block;width:100%;height:100%}
+#map button{position:absolute;transform:translate(-50%,-50%);padding:0;width:var(--diam);aspect-ratio:1;border-radius:50%;font-size:var(--label);font-weight:700;font-family:Georgia,serif}
+#map button[aria-pressed=false],.edge button[aria-pressed=false]{border:1.5px dashed #ab6948;color:#985737;background:#fff4e8}
+#map button:hover{filter:brightness(1.1);box-shadow:0 0 0 2px #e89661}
+.center{position:absolute;inset:21%;display:flex;align-items:center;justify-content:center;flex-direction:column;pointer-events:none;text-align:center}
+.center b{font-size:clamp(19px,2.3vw,30px);font-family:"Noto Serif SC",SimSun,serif;letter-spacing:.03em;color:var(--t)}
+.center small{color:var(--dim);margin-top:7px;line-height:1.6}.center strong{font:600 28px Georgia,serif;color:var(--ink)}
+#runs{white-space:normal;max-height:2.9em;overflow:auto;font-size:14px}
+.edge{display:flex;gap:0;align-items:center;justify-content:center;background:#f4f7f4;border-top:1px solid var(--line);padding:14px}
+.edge label{margin-right:24px;font-size:14px;color:var(--dim)}.edge i{height:2px;width:76px;background:#668e85}.edge button{font:600 22px Georgia,serif;padding:0;width:42px;height:42px;border-radius:50%}
+.edge button.given{outline:3px solid #e1a363;outline-offset:3px}
+#actions{display:flex;gap:8px;margin:12px 0 18px;flex-wrap:wrap}#actions button{padding:7px 11px;font-size:14px}
+#story{background:var(--pale);border-left:4px solid var(--t);border-radius:0 5px 5px 0;padding:15px 17px;margin:17px 0}
+#story.bad{border-color:var(--r);background:#fbeee2}#story h2{font-size:19px;margin-bottom:8px}
+#story.bad h2{color:var(--r)}.answer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
+.answer button{font:600 18px Georgia,serif;min-width:57px;padding:5px 12px}
+#breakdown{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+#breakdown div{border:1px solid var(--line);background:white;border-radius:7px;padding:11px 13px}
+#breakdown span{display:block;color:var(--dim);font-size:13px}
+#breakdown b{display:block;color:var(--t);font:600 27px Georgia,serif;line-height:1.4}
+#explain{border-top:1px solid var(--line);padding-top:14px;margin-top:18px;font-size:14px;color:var(--dim)}
+summary{cursor:pointer;color:var(--t);font-weight:700}details p{margin-top:8px}
+.stat{padding:10px 16px}.stat strong{font-size:28px}.stats{margin:14px 0 18px}
+@media(max-width:805px){.panel{grid-template-columns:1fr;gap:18px}.left{width:min(100%,540px);margin:auto}#nav{gap:5px;font-size:13px}.stat{padding:10px 1px;text-align:center}.stat strong{font-size:22px}.stat small{font-size:12px}main{padding-top:16px}header{letter-spacing:0}.center strong{font-size:24px}.center small{font-size:12px}#hour{min-width:61px;font-size:14px;padding:4px}#nav button{padding:5px 10px}#actions{margin:8px 0 16px;gap:4px}#actions button{padding:6px 9px;font-size:13px}}
+</style></head>
+<body><main>
+<header>博弈决策的张量几何　/　第二十七稿 <span>27 / §2</span></header>
+<div class="head"><h1>少一个点，损失就消失了吗？</h1></div>
+<p>甲起初空手。假如第一轮先问分离边 a、b，会损失几分？点选图上的点，改变哪些点计分。</p>
+<div id="nav"><label for="h">截止时间</label><button id="prev" aria-label="提前一轮">−</button>
+<input type="range" min="4" max="17" step="1" id="h" value="5"><button id="next" aria-label="多一轮">+</button>
+<output id="hour" for="h"></output></div>
+<div class="stats" aria-live="polite">
+<div class="stat"><small>目标总数</small><strong id="size"></strong></div>
+<div class="stat"><small>问前保证</small><strong id="pre"></strong></div>
+<div class="stat"><small>问后保证</small><strong id="post"></strong></div>
+<div class="stat"><small>得分变化</small><strong id="delta"></strong></div>
+</div>
+<div class="panel">
+<section class="left" aria-label="选择计分点">
+<div id="map"></div>
+<div class="edge"><label>分离边</label><button id="a">a</button><i></i><button id="b">b</button></div>
+</section>
+<section class="right">
+<h2>试着改一份名单</h2>
+<div id="actions"><button id="full">只选整环</button><button id="one">环上少一点</button><button id="every">全选</button><button id="empty">清空</button></div>
+<div class="answer" id="direct" style="display:none;margin:0 0 12px"><label for="point">环点编号</label><select id="point"></select><button id="toggle" style="font:inherit;color:var(--t)">切换计分</button></div>
+<div class="answer">分离边上实际收到<button id="getA">a</button><button id="getB">b</button></div>
+<div id="story" aria-live="polite"><h2 id="status"></h2><p id="reason"></p></div>
+<div id="breakdown"><div><span>环上安全取得数</span><b id="safe"></b></div><div><span>环上最小覆盖数</span><b id="cover"></b></div></div>
+<p id="desc"></p><p class="sub" style="margin-top:12px">绿色点计分，虚线点不计分，金圈标出实际收到的一点。取消计分会改变目标图，所有物理边仍在。改变时限会换成对应大小的完整环。</p>
+</section></div>
+<details id="explain"><summary>为什么最后一点这么重要？</summary>
+<p>这里的环长固定为 3H − 4，H 是截止轮数。只选完整的环，甲能连续安全取得 H − 1 次。此时所持的点还不能覆盖所有目标边，最后一轮可以再取得一点。若先问分离边且收到的点不计分，剩下的 H − 1 轮就来不及了。</p>
+<p>一旦环上缺点，剩下的目标分成若干条路径。每条 n 点路径的安全数为 ⌊(n+1)/3⌋，最小覆盖数为 ⌊n/2⌋。空手时能保住的分数是剩余轮数、最小覆盖数、安全数加一这三者中的最小值。若分离边两端都计分，问前把它作为另一条两点路径。问后只计已经收到的一端，再看环上目标。</p>
+<p>本页演示下界构造中的首问。环长随时限调整，显示的数字不代表所有图在每个时限都已确定精确阶数。完整上下界与适用范围见论文第 2 页及第 47 页。</p>
+</details>
+</main><script>const $=id=>document.getElementById(id);
+let H=5,ring=[],edge=[false,false],got=0;
+function values(h,r,e,g){
+ const n=r.length,L=r.reduce((a,z)=>a+Number(z),0),whole=L===n,runs=[];
+ let s=0,c=0;
+ if(whole){s=Math.floor((n+1)/3);c=Math.ceil(n/2)}
+ else{
+   const cut=r.indexOf(false);let len=0;
+   for(let i=1;i<=n;i++){
+     if(r[(i+cut)%n])len++;
+     else if(len){runs.push(len);len=0}
+   }
+   for(const k of runs){s+=Math.floor((k+1)/3);c+=Math.floor(k/2)}
+ }
+ const extra=Number(e[0]&&e[1]);
+ const pre=Math.min(h,c+extra,s+extra+1);
+ const post=Number(e[g])+Math.min(h-1,c,s+1);
+ return {L,s,c,whole,runs,pre,post,d:post-pre};
+}
+const put=(s,t)=>$(s).textContent=t;
+function update(){
+ const {L,s,c,whole,runs,pre,post,d}=values(H,ring,edge,got);
+ put('hour',H+' 轮');put('size',L+Number(edge[0])+Number(edge[1]));
+ put('pre',pre);put('post',post);put('delta',d<0?'−1':d>0?'+1':'0');
+ put('safe',s);put('cover',c);put('shape',whole?'完整的环':runs.length?runs.length+' 段路径':'未选环点');
+ put('selected',L+' / '+ring.length);
+ put('runs',whole?'环长 3H − 4':runs.length?'各段长度　'+runs.join(' · '):'点选任一顶点开始');
+ for(const [i,v] of ring.entries()){
+  $('n'+i).setAttribute('aria-pressed',String(v));
+  $('n'+i).title='环上第 '+(i+1)+' 点，点击'+(v?'取消计分':'恢复计分');
+ }
+ for(const [idx,key] of ['a','b'].entries()){
+   $(key).setAttribute('aria-pressed',String(edge[idx]));
+   $(key).className=got===idx?'given':'';
+   $('get'+key.toUpperCase()).setAttribute('aria-pressed',String(got===idx));
+ }
+ $('prev').disabled=H===4;$('next').disabled=H===17;
+ $('story').className=d<0?'bad':'';
+ const letter=got?'b':'a';
+ if(d<0){
+   put('status','看出了首问的损失');
+   put('reason','整环能保住 '+H+' 分。收到的 '+letter+' 不计分，只剩 '+(H-1)+' 轮。试试取消任意一个环点的计分资格。');
+ }else if(d>0){
+   put('status','这个回答多保住一分');
+   put('reason','分离边只有 '+letter+' 计分。甲空手时无法保证拿到它。这次乙给了它，其余轮数仍足够取得原来的环上保证。');
+ }else if(!whole){
+   put('status','这份名单看不出损失');
+   put('reason',edge[0]&&edge[1]?'分离边两端都计分，第一问已经拿到一分。余下时间足以在环上保住其余分数。':'环上连续安全取得至多 '+s+' 次。即使保留末轮加分，剩下的 '+(H-1)+' 轮也已足够。');
+ }else{
+   put('status','已得的一分补回了时间');
+   put('reason','收到的 '+letter+' 也计分。先拿一分，再在环上拿 '+(H-1)+' 分，仍能达到 '+H+' 分。');
+ }
+ put('desc','这张图里，任何少于 '+ring.length+' 个目标的名单，都无法排除先问 a、b。在只选整环时，两种回答都会损失一分。');
+}
+function reset(h){
+ H=h;$('h').value=h;
+ const n=3*H-4,map=$('map');
+ edge=[false,false];ring=Array(n).fill(true);
+ const coord=i=>[50+41.7*Math.sin(2*Math.PI*i/n),50-41.7*Math.cos(2*Math.PI*i/n)];
+ let svg='<svg viewBox="0 0 100 100" aria-hidden="true">';
+ for(let i=0;i<n;i++){
+  const [x,y]=coord(i),[a,b]=coord(i+1);
+  svg+='<line stroke="#8eafa6" stroke-width=".58" x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+b+'"/>';
+ }
+ map.innerHTML=svg+'</svg><div class="center"><b id="shape"></b><small>已选环点</small><strong id="selected"></strong><small id="runs"></small></div>';
+ for(let i=0;i<n;i++){
+   const [x,y]=coord(i),b=document.createElement('button');b.id='n'+i;b.textContent=i+1;
+   b.style.left=x+'%';b.style.top=y+'%';b.onclick=()=>{ring[i]=!ring[i];update()};
+   map.appendChild(b);
+ }
+ $('point').innerHTML=ring.map((_,i)=>'<option value="'+i+'">'+(i+1)+'</option>').join('');
+ $('direct').style.display=n>=20?'flex':'none';
+ sizeMap();update();
+}
+function sizeMap(){
+ const w=$('map').clientWidth, dia=Math.min(48, w*.135,2*.417*w*Math.sin(Math.PI/ring.length)*.91);
+ $('map').style.setProperty('--diam',dia+'px');
+ $('map').style.setProperty('--label',Math.min(19,dia*.48)+'px');
+}
+$('toggle').onclick=()=>{const i=Number($('point').value);ring[i]=!ring[i];update()};
+$('a').onclick=()=>{edge[0]=!edge[0];update()};$('b').onclick=()=>{edge[1]=!edge[1];update()};
+$('getA').onclick=()=>{got=0;update()};$('getB').onclick=()=>{got=1;update()};
+$('full').onclick=()=>reset(H);
+$('one').onclick=()=>{reset(H);ring[0]=false;update()};
+$('every').onclick=()=>{ring.fill(true);edge.fill(true);update()};
+$('empty').onclick=()=>{ring.fill(false);edge.fill(false);update()};
+$('h').oninput=()=>reset(+$('h').value);
+$('prev').onclick=()=>reset(H-1);$('next').onclick=()=>reset(H+1);
+window.addEventListener('resize',sizeMap);
+reset(5);
+</script></body></html>

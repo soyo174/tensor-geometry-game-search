@@ -1,0 +1,9 @@
+k 1 n 4 states 3 T 100000 can force k+2 from k+1 states 0 / 1
+k 2 n 7 states 5 T 5 can force k+2 from k+1 states 0 / 1
+k 3 n 10 states 13 T 6 can force k+2 from k+1 states 0 / 3
+k 4 n 13 states 30 T 7 can force k+2 from k+1 states 1 / 5
+k 5 n 16 states 94 T 8 can force k+2 from k+1 states 5 / 16
+k 6 n 19 states 280 T 9 can force k+2 from k+1 states 20 / 38
+k 7 n 22 states 980 T 10 can force k+2 from k+1 states 81 / 126
+k 8 n 25 states 3417 T 11 can force k+2 from k+1 states 291 / 375
+k 9 n 28 states 12729 T 12 can force k+2 from k+1 states 1086 / 1282

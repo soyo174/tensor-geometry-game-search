@@ -1,0 +1,10 @@
+H=4 tested=959 full=296 need-last=257 bad=0 calls=1281
+H=6 tested=1380 full=561 need-last=204 bad=0 calls=2010
+H=8 tested=1034 full=493 need-last=24 bad=0 calls=1562
+H=10 tested=614 full=371 need-last=1 bad=0 calls=986
+H=12 tested=312 full=199 need-last=0 bad=0 calls=511
+H=14 tested=123 full=90 need-last=0 bad=0 calls=213
+H=16 tested=25 full=11 need-last=0 bad=0 calls=36
+H=18 tested=22 full=11 need-last=0 bad=0 calls=33
+H=20 tested=0 full=0 need-last=0 bad=0 calls=0
+H=22 tested=0 full=0 need-last=0 bad=0 calls=0

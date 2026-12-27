@@ -1,0 +1,6 @@
+small raw assignments=2955636 contracted=2621139 projected=422068 markedII=15205 restored=422068 simultaneouspost=5444732
+loose=153408 adjacent-to-x=1140774 minimal=334271 terminal=331907 tight2t=33001
+no templates all eligible S=216
+A,B,C,bonus passed
+raw lower H=4 T=1024 firstAB=8 firstRing=6
+raw lower H=5 T=8192 firstAB=11 firstRing=8
