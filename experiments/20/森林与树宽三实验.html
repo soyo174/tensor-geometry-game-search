@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>森林与树宽三 · 联合检验实验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#1b343a;background:#f8f7f1;font:16px/1.75 system-ui,"Microsoft YaHei",sans-serif}main{max-width:940px;margin:36px auto 72px;padding:0 20px}h1,h2{font-family:Georgia,SimSun,serif;line-height:1.4;margin:.45em 0;color:#114e4d}h1{font-size:clamp(26px,4vw,40px)}h2{font-size:24px}p{margin:.45em 0}.eyebrow{color:#99401f;font:600 14px/1.7 Consolas,monospace;letter-spacing:.1em}.section{padding:22px 0;border-top:1px solid #b4c6bf;margin-top:26px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}input{accent-color:#0b645d;flex:1;min-width:115px}output{font:600 24px Georgia;color:#165a56;font-variant-numeric:tabular-nums}button,select{background:#fffefa;color:#234748;border:1px solid #8ba9a1;padding:7px 15px;border-radius:5px;font:inherit;cursor:pointer}.on,button:hover{color:white;background:#075c55}button:focus-visible{outline:3px solid #ae5626}strong{color:#0c554e}.amber{color:#964521}.chart{border:1px solid #d5dfd8;padding:20px;background:#fffefa;margin-block:15px}.bar{transition:width .2s;height:14px;margin:2px 0 12px;background:#11655b;border-radius:2px;min-width:1px}.rust{background:#aa542e}.faint{background:#d5e4de}.result{background:#e6f0eb;padding:14px 18px;margin-top:16px;border-left:4px solid #146459}.bad{background:#f7e6db;border-color:#ad5529}.sub{font-size:14px;color:#496360}.stat{font-variant-numeric:tabular-nums;font-weight:700}.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:14px 0}.grid>div{padding:14px;background:#edf1eb}a{color:#125e55;text-underline-offset:4px}label{font-weight:600}@media(max-width:590px){main{padding:0 15px;margin-top:20px}.grid{grid-template-columns:1fr;gap:9px}button,select{padding:6px 9px}.chart{padding:12px}.row{gap:9px}}
+</style></head><body><main>
+<div class="eyebrow">第二十稿　/　离线实验</div>
+<h1>一轮之差，需要检验多少个目标？</h1>
+<p>选定构造的层数，比较两条取点路线。再把检验阶数跨过分界，观察首选边如何失效。</p>
+<div class="section"><h2>01　树宽三的分界</h2>
+<div class="row"><label for="layers">层数 k</label><input id="layers" type="range" min="2" max="40" value="16"><output id="kl"></output><button id="first">回到 16 层</button></div>
+<div class="row"><label for="rem">余数 D</label><input id="rem" type="range" min="0" max="15" value="0"><output id="dl"></output></div>
+<div class="chart"><div>两倍时域　<strong id="linear"></strong></div><div class="bar" id="linbar"></div>
+<div>本构造分界　<strong class="amber" id="exact"></strong></div><div class="bar rust" id="exactbar"></div><p id="scale"></p></div>
+<div class="row"><button id="before" class="on">分界前一阶</button><button id="at">到达分界</button></div>
+<div id="verdict" role="status" class="result"></div><p class="sub">取 C = 8k²，H = kC + D + 1，R = 2ᵏ + 2k − 2。横条为线性比例，极小值至少显示一个像素。R 是所构造起点的精确分界，也是整个图类的下界。</p>
+</div>
+<div class="section"><h2>02　乙在根对给哪一端？</h2>
+<p>选择普通对和第一棵树的全部中心作为目标。甲先点第一棵树的根对。为了再拿末轮一分，甲必须在最后一轮开始前清完所有冲突。</p>
+<div class="row"><button id="giveY" class="on">给普通端 y</button><button id="giveX">给启动端 x</button><label><input type="checkbox" id="short"> 少给一轮</label></div>
+<div id="route" class="result" role="status"></div>
+<p class="sub">少给一轮模拟先点独立边的机会成本。遇到启动端时，后续每一步都跟着实际回答选择下一对。</p></div>
+<div class="section"><h2>03　森林上换一组目标</h2>
+<p>首选仍是额外的独立边。左边只在全体中心内部删点，右边允许加入甲最初持有的点。这里的图和计时参数已换成第 14 页的森林。</p>
+<div class="row"><label for="forest">森林层数</label><input id="forest" type="range" min="3" max="20" value="5"><output id="fl"></output></div>
+<div class="grid"><div>只在原组内删点<br><output id="big"></output> 点</div><div>沿全零路径加入旧点<br><output id="tiny"></output> 点</div></div>
+<p id="forestResult"></p><p class="sub">右侧是同一行动的一份短证据。它没有确定所有森林的最小统一检验阶数。</p></div>
+<p><a href="博弈决策的森林检验与有界树宽的超线性下界.html">阅读本地论文</a>　·　<a href="https://github.com/soyo174/tensor-geometry-game-search/tree/main/experiments/20">复算记录</a></p></main>
+<script>
+const $=i=>document.getElementById(i),num=x=>x.toLocaleString('en-US'),put=(i,v)=>$(i).textContent=v;
+let cross=false,x=false;
+function toggle(id,b){$(id).classList.toggle('on',b);$(id).setAttribute('aria-pressed',String(b))}
+function render(){
+const k=+$('layers').value;$('rem').max=k-1;const d=+$('rem').value,c=8*k*k,h=k*c+d+1,r=2**k+2*k-2;
+put('kl',k);put('dl',d);put('linear',num(2*h));put('exact',num(r));
+$('linbar').style.width=100*(2*h)/Math.max(2*h,r)+'%';$('exactbar').style.width=100*r/Math.max(2*h,r)+'%';
+put('scale','H = '+num(h)+'　分界'+(r>2*h?'超过':'低于')+' 2H 共 '+num(Math.abs(r-2*h))+' 阶。');
+toggle('before',!cross);toggle('at',cross);
+put('verdict','检验到 '+num(r-1+Number(cross))+' 阶。'+(cross?'双方均无严格主动权。两棵树分别提供受损目标，每条首选边都经不起检验。':'甲有严格主动权。先点独立边，两种回应都带来单点改善，已检验的目标均无损失。'));
+$('verdict').classList.toggle('bad',cross);toggle('giveX',x);toggle('giveY',!x);
+let left=h-Number($('short').checked),cost=x?h-2:h-1,ok=cost<left;
+put('route',(x?'沿树取得，费用为 '+num(c+2*k-3+d)+' + '+(k-1)+' × '+num(c-2):'转到普通对，费用为 '+num(c+d)+' + '+(k-1)+' × '+num(c))+' = '+num(cost)+' 轮。当前有 '+num(left)+' 轮，'+(ok?'还可保留末轮，再取一分。':'已经用尽，来不及取得最后一分。'));
+$('route').classList.toggle('bad',!ok);
+let t=+$('forest').value;put('fl',t);put('big',num(2**(t+1)-2));put('tiny',3*t+3);put('forestResult','这里 H = '+(t*t+1)+'。只检验中心时，删掉任何一个中心，原目标的损失就消失了。加入旧点后，另一个目标已经能显示同一行动的损失。')
+}
+for(let id of ['layers','rem','short','forest'])$(id).oninput=render;
+$('first').onclick=()=>{$('layers').value=16;$('rem').value=0;render()};
+$('at').onclick=()=>{cross=true;render()};$('before').onclick=()=>{cross=false;render()};
+$('giveX').onclick=()=>{x=true;render()};$('giveY').onclick=()=>{x=false;render()};render();
+</script></body></html>

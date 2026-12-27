@@ -1,0 +1,99 @@
+{
+  "local": {
+    "boards": 294,
+    "directed_bounds": 160740,
+    "separate_edge": 32800
+  },
+  "forest": [
+    {
+      "k": 3,
+      "H": 10,
+      "centres": 14,
+      "mixed": 12,
+      "vertices": 44,
+      "paths": 8,
+      "proper": 7
+    },
+    {
+      "k": 4,
+      "H": 17,
+      "centres": 30,
+      "mixed": 15,
+      "vertices": 122,
+      "paths": 16,
+      "proper": 15
+    },
+    {
+      "k": 5,
+      "H": 26,
+      "centres": 62,
+      "mixed": 18,
+      "vertices": 312,
+      "paths": 32,
+      "proper": 31
+    },
+    {
+      "k": 6,
+      "H": 37,
+      "centres": 126,
+      "mixed": 21,
+      "vertices": 758,
+      "paths": 64,
+      "proper": 63
+    },
+    {
+      "k": 7,
+      "H": 50,
+      "centres": 254,
+      "mixed": 24,
+      "vertices": 1780,
+      "paths": 128,
+      "proper": 127
+    },
+    {
+      "k": 8,
+      "H": 65,
+      "centres": 510,
+      "mixed": 27,
+      "vertices": 4082,
+      "paths": 256,
+      "proper": 255
+    },
+    {
+      "k": 9,
+      "H": 82,
+      "centres": 1022,
+      "mixed": 30,
+      "vertices": 9200,
+      "paths": 512,
+      "proper": 511
+    },
+    {
+      "k": 10,
+      "H": 101,
+      "centres": 2046,
+      "mixed": 33,
+      "vertices": 20462,
+      "paths": 1024,
+      "proper": 1023
+    },
+    {
+      "k": 11,
+      "H": 122,
+      "centres": 4094,
+      "mixed": 36,
+      "vertices": 45036,
+      "paths": 2048,
+      "proper": 2047
+    },
+    {
+      "k": 12,
+      "H": 145,
+      "centres": 8190,
+      "mixed": 39,
+      "vertices": 98282,
+      "paths": 4096,
+      "proper": 4095
+    }
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  "bags": [
+    {
+      "k": 2,
+      "H": 66,
+      "C": 32,
+      "remainder": 1,
+      "vertices": 320,
+      "old": 308,
+      "edges": 346,
+      "bags": 314,
+      "width": 3,
+      "threshold": 6
+    },
+    {
+      "k": 3,
+      "H": 218,
+      "C": 72,
+      "remainder": 1,
+      "vertices": 1428,
+      "old": 1406,
+      "edges": 1561,
+      "bags": 1417,
+      "width": 3,
+      "threshold": 12
+    },
+    {
+      "k": 4,
+      "H": 515,
+      "C": 128,
+      "remainder": 2,
+      "vertices": 4828,
+      "old": 4788,
+      "edges": 5256,
+      "bags": 4808,
+      "width": 3,
+      "threshold": 22
+    },
+    {
+      "k": 5,
+      "H": 1003,
+      "C": 200,
+      "remainder": 2,
+      "vertices": 14304,
+      "old": 14230,
+      "edges": 15467,
+      "bags": 14267,
+      "width": 3,
+      "threshold": 40
+    },
+    {
+      "k": 6,
+      "H": 1732,
+      "C": 288,
+      "remainder": 3,
+      "vertices": 39528,
+      "old": 39388,
+      "edges": 42434,
+      "bags": 39458,
+      "width": 3,
+      "threshold": 74
+    },
+    {
+      "k": 7,
+      "H": 2748,
+      "C": 392,
+      "remainder": 3,
+      "vertices": 104588,
+      "old": 104318,
+      "edges": 111509,
+      "bags": 104453,
+      "width": 3,
+      "threshold": 140
+    },
+    {
+      "k": 8,
+      "H": 4101,
+      "C": 512,
+      "remainder": 4,
+      "vertices": 268340,
+      "old": 267812,
+      "edges": 284332,
+      "bags": 268076,
+      "width": 3,
+      "threshold": 270
+    }
+  ],
+  "two_levels": [
+    {
+      "remainder": 0,
+      "patterns": 6075,
+      "both_exact": 6075,
+      "first_refinements": 2,
+      "potential_jump": 89
+    },
+    {
+      "remainder": 1,
+      "patterns": 6075,
+      "both_exact": 6075,
+      "potential_jump": 89
+    }
+  ],
+  "price_cases": 7259,
+  "scale": [
+    {
+      "k": 4,
+      "H": 513,
+      "order": 22
+    },
+    {
+      "k": 8,
+      "H": 4097,
+      "order": 270
+    },
+    {
+      "k": 12,
+      "H": 13825,
+      "order": 4118
+    },
+    {
+      "k": 16,
+      "H": 32769,
+      "order": 65566
+    },
+    {
+      "k": 17,
+      "H": 39305,
+      "order": 131104
+    },
+    {
+      "k": 20,
+      "H": 64001,
+      "order": 1048614
+    },
+    {
+      "k": 24,
+      "H": 110593,
+      "order": 16777262
+    },
+    {
+      "k": 32,
+      "H": 262145,
+      "order": 4294967358
+    },
+    {
+      "k": 40,
+      "H": 512001,
+      "order": 1099511627854
+    }
+  ]
+}
