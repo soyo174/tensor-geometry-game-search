@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';img-src data:">
+<title>多等一轮能省几个目标 · 博弈决策的张量几何 24</title>
+<style>
+:root{--ink:#152f34;--dim:#506467;--t:#005a54;--r:#993611;--line:#ccd9d4;--paper:#fbfaf6;--pale:#deede5;--orange:#fee4cf}
+*{box-sizing:border-box}html{background:#ecf0eb;color:var(--ink);font-family:"Microsoft YaHei",system-ui,sans-serif;font-size:15px}
+body{margin:0}main{max-width:1150px;margin:auto;background:var(--paper);min-height:100vh;padding:26px clamp(14px,4vw,50px) 40px}
+header,.head,.select,.nav,.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header{color:var(--t);justify-content:space-between;font-size:13px;letter-spacing:.09em;border-bottom:1px solid #829f97;padding-bottom:14px;font-weight:600}
+header span{font-family:Georgia,serif;font-size:20px}
+.head{justify-content:space-between;margin:20px 0 6px}h1,h2,h3,p{margin:0}
+h1,h2{font-family:"Noto Serif SC","SimSun",serif;letter-spacing:.02em}h1{font-size:clamp(23px,3.4vw,34px);color:var(--t)}
+h2{font-size:22px;color:var(--t);font-weight:bold}h3{font-size:16px}
+p{line-height:1.75}p.sub,small,.note{color:var(--dim);font-size:13px;line-height:1.78}
+button,select,input{font:inherit;accent-color:var(--t)}select,button{cursor:pointer;background:transparent;border:1px solid var(--line);border-radius:6px;padding:7px 14px;color:var(--t);font-weight:600}
+button:hover,select:hover{background:var(--pale)}button.sel,button.sel:hover,button[aria-pressed=true]{color:white;background:var(--t);border-color:var(--t)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f0a452;outline-offset:3px}
+button:disabled{opacity:.42;cursor:default}.stats{display:grid;grid-template-columns:repeat(4,1fr);margin:20px 0 21px;border:1px solid var(--line);background:white;border-radius:8px;overflow:hidden}
+.stat{padding:16px;border-left:1px solid var(--line)}.stat:first-child{border:0}.stat strong{display:block;font:600 31px/1.2 Georgia,serif;color:var(--t)}.stat:last-child{background:var(--orange)}.stat:last-child strong{color:var(--r)}
+
+.select{margin-top:17px;gap:18px}label{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:bold}
+#hrow{flex:1}#h{flex:1;min-width:90px}#deadline{min-width:43px;font-weight:bold;color:var(--t)}
+#groups{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:26px}
+#graph{background:white;border:1px solid var(--line);border-radius:8px}
+#board{width:100%;position:relative;aspect-ratio:560/274;background-image:radial-gradient(#dfe6e1 .8px,transparent .9px);background-size:17px 17px}
+#board svg{width:100%;height:100%;position:absolute;inset:0}
+#board button{width:8.4%;aspect-ratio:1/1;display:grid;place-items:center;position:absolute;border-radius:50%;transform:translate(-50%,-50%);padding:0;font:700 clamp(15px,1.5vw,19px) Georgia,serif;color:white;background:var(--t);border:2px solid var(--t)}
+#board button.old{background:var(--r);border-color:var(--r)}
+#board button[aria-pressed=false]{color:var(--dim);background:white;border:2px dashed #647974}
+#board button:hover{outline:3px solid #f0a452;outline-offset:2px}
+.legend{font-size:13px;padding:10px;text-align:center;color:var(--dim);border-bottom:1px solid var(--line);background:#edf3ed;border-radius:8px 8px 0 0}
+.legend b{color:var(--r)}.legend strong{color:var(--t)}
+#tools{padding:11px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
+#tools button{font-size:14px;padding:7px 11px}
+#hint{padding:12px 15px;background:#e2eee6;border-radius:7px;margin-top:12px}#hint strong{color:var(--t)}
+#hint.fail{background:#fff0e4}#hint.fail strong{color:var(--r)}
+#readout{font-weight:600;color:var(--t)}
+h2{font-size:19px}h3{margin-bottom:5px;font-size:15px}
+.stat{padding:15px}.stat strong{line-height:1.3}.stat:last-child strong{font-family:inherit;font-size:24px;line-height:1.65}
+table{width:100%;background:white;border-collapse:collapse;margin:10px auto 12px;font-size:14px}
+th,td{padding:8px;text-align:center;border-bottom:1px solid var(--line)}
+th{color:var(--t);background:#e3eee7}tr.active{color:var(--r);font-weight:600;background:#fff2e6}
+#compare{padding:14px 15px;background:white;border:1px solid var(--line);border-radius:7px}
+#compare p{font-size:14px;margin:3px 0 0}#compare p b{color:var(--t)}
+#proof{border-top:1px solid #9aafa8;margin-top:20px;padding-top:11px;font-size:14px}
+summary{cursor:pointer;font-weight:600;color:var(--t);font-size:15px;line-height:1.9}
+details p{margin-top:7px}#state{font-variant-numeric:tabular-nums}
+@media(max-width:780px){#groups{grid-template-columns:1fr;gap:22px}
+.stats{grid-template-columns:1fr 1fr;margin:14px 0}
+.stat{padding:10px 12px}.stat:nth-child(3){border-left:0}.stat:nth-child(n+3){border-top:1px solid var(--line)}
+.stat small{font-size:12px}.stat strong{font-size:25px}.stat:last-child strong{font-size:21px;line-height:1.5}
+header span{font-size:16px}.head{margin:14px 0 6px}main{padding-top:17px}
+.select{margin-top:11px;gap:10px 19px}label select{padding:5px 8px}#hrow{flex-basis:100%}.legend{font-size:12px;padding:9px 0}
+#tools button{font-size:13px;padding:6px 8px}#tools{gap:6px}h1{font-size:23px}.sub{font-size:13px}
+}
+</style></head><body><main>
+<header>博弈决策的张量几何<span>24　/　目标压缩</span></header>
+<div class="head"><h1>多等一轮能省几个目标？</h1><button id="restore">还原示例</button></div>
+<p class="sub">点击节点改变计分资格，试着按期稳住 <b id="goal"></b>。初始归属与实际边不变。图上只画计分候选，灰字标明不计分的初始私叶数。</p>
+<div class="select">
+<label>中心数<select id="k"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+<label>末端私叶<select id="leaf"><option selected>5</option><option>4</option><option>3</option></select></label>
+<label id="hrow">截止时间<input id="h" type="range" min="14" max="19" step="1" value="17"><output id="deadline" for="h"></output></label>
+</div>
+<section class="stats" aria-live="polite">
+<div class="stat"><small>计分的新目标</small><strong id="count"></strong></div>
+<div class="stat"><small>残缺连接数</small><strong id="damaged"></strong></div>
+<div class="stat"><small>最早独立达标</small><strong id="first"></strong></div>
+<div class="stat"><small>按期保证</small><strong id="status"></strong></div>
+</section>
+<div id="groups">
+<section><div id="graph"><div class="legend"><b>棕色归甲</b>　<strong>绿色归乙</strong>　实心计分　空心不计分</div>
+<div id="board" role="group" aria-label="点选目标"></div>
+<div id="tools"><button id="all">全部计分</button><button id="one">同一处删三点</button><button id="two">分两处各删一点</button></div></div>
+<div id="hint"><p id="state"></p><p class="sub" id="suggest"></p></div>
+</section>
+<section>
+<h2>延长时限后，最少保留多少？</h2>
+<table><thead><tr><th>截止轮</th><th>可残缺处数</th><th>最少新目标</th></tr></thead><tbody id="rows"></tbody></table>
+<div id="compare"><h3>核对首次达标时间</h3><p id="math"></p><p id="check"></p></div>
+</section>
+</div>
+<div id="proof"><details><summary>为什么删掉三个点，反而可以比分散删两点更早达标？</summary>
+<p>图中每两个相邻中心之间有一条连接。连接上的 L、R、w 三个位置，缺其中任何一个，这处连接都不能再用来节省一轮。把三个都去掉，损失仍只有一轮。把损失分散到两处，就要多用两轮。</p>
+<p>中心 c、带私叶的 t 和旧点 u 属于必须保留的目标。少一个就无法达到本图的独立分数门槛。改变编号最大的 t 的私叶数会改变基本费用。装置的结构和防守证明见第二十四稿第 27 至 35 页。</p>
+<p>这里检验在没有内部冲突的局面可以保证多少分。游戏允许带冲突结束时，末轮要另行结算。三中心配置可同时对照三批按原始动作枚举的表，其他尺寸按定理 4 计算。</p>
+</details></div>
+</main><script>
+'use strict';
+const ref=[[16,17,17,17,17,17,17,17,17,18,18,18,18,18,18,18,17,18,18,18,18,18,18,18,17,18,18,18,18,18,18,18,17,18,18,18,18,18,18,18,17,18,18,18,18,18,18,18,17,18,18,18,18,18,18,18,17,18,18,18,18,18,18,18],[15,16,16,16,16,16,16,16,16,17,17,17,17,17,17,17,16,17,17,17,17,17,17,17,16,17,17,17,17,17,17,17,16,17,17,17,17,17,17,17,16,17,17,17,17,17,17,17,16,17,17,17,17,17,17,17,16,17,17,17,17,17,17,17],[14,15,15,15,15,15,15,15,15,16,16,16,16,16,16,16,15,16,16,16,16,16,16,16,15,16,16,16,16,16,16,16,15,16,16,16,16,16,16,16,15,16,16,16,16,16,16,16,15,16,16,16,16,16,16,16,15,16,16,16,16,16,16,16]];
+const $=id=>document.getElementById(id);
+const letters=['L','R','w'];
+const nice=id=>id[0]+String.fromCodePoint(8320+Number(id.slice(1)));
+let missing=new Set(),nodes=[],links=[];
+function report(k,e,missing){
+ let damage=0,mask=0,needed=[];
+ for(let i=1;i<=k;i++){
+   for(let t of (i<k?['c','t','u']:['c','t']))if(missing.has(t+i))needed.push(t+i);
+   if(i<k){
+    const bits=letters.map((s,j)=>missing.has(s+i)?1<<j:0).reduce((a,b)=>a+b,0);
+    if(bits)damage++;
+    mask|=bits<<(3*(i-1));
+   }
+ }
+ const base=5*k+1-e;
+ return {damage,mask,needed,base,at:needed.length?Infinity:base+damage};
+}
+function read(){
+ const k=+$('k').value,eps=5-+$('leaf').value,h=+$('h').value;
+ const {damage,mask,needed,base,at}=report(k,eps,missing);
+ let rem=5*k-3-[...missing].filter(x=>x[0]!=='u').length;
+ const best=h<base?Infinity:5*k-3-3*Math.min(k-1,h-base);
+ $('goal').textContent=(2*k-1)+' 分';
+ $('deadline').textContent=h+' 轮';
+ $('count').textContent=rem+' / '+(5*k-3);
+ $('damaged').textContent=damage+' / '+(k-1);
+ $('first').textContent=needed.length?'∞':at+' 轮';
+ $('status').textContent=needed.length?'无法达标':h<at?'差 '+(at-h)+' 轮':'可以达标';
+ $('two').disabled=k<3;
+ $('all').disabled=!missing.size;
+ for(const id of nodes){
+   const btn=$('n'+id);
+   btn.setAttribute('aria-pressed',!missing.has(id));
+   btn.setAttribute('aria-label',id+' 初归'+(id[0]==='u'?'甲':'乙')+(missing.has(id)?' 未计分':' 计分'));
+ }
+ for(const [id,i] of links)$(id).setAttribute('stroke',letters.some(t=>missing.has(t+i))?'#b05c28':'#6b8984');
+ $('hint').classList.toggle('fail',at>h);
+ if(needed.length){
+  $('state').innerHTML='<strong>缺少必要目标 '+needed.map(nice).join('、')+'。</strong> 即使增加轮数，也不能保证 '+(2*k-1)+' 分。';
+  $('suggest').textContent='重新选中这些点，再观察左右两臂和备用叶。';
+ }else{
+  $('state').innerHTML='<strong>完整名单需 '+base+' 轮。</strong> '+(damage?'当前有 '+damage+' 处残缺，所以要再付 '+damage+' 轮。':'每处连接都完整。');
+  $('suggest').textContent=best===Infinity?'截止时间太早，保留全部目标也来不及。':at>h?'补回某一处的全部目标，才能省回这一轮。':rem===best?'当前已是可行的最短名单。':'按此时限，一份最短名单还能少计 '+(rem-best)+' 个新目标。';
+ }
+ $('math').innerHTML=needed.length?'公式结果为 <b>不可达</b>。':'公式给出 <b>'+base+' + '+damage+' = '+at+' 轮</b>。';
+ if(k===3&&!needed.length){
+  const t=ref[eps][mask];
+  $('check').innerHTML='逐轮逆推为 <b>'+t+' 轮</b>，'+(t===at?'两者一致。':'请检查表格。');
+ }else $('check').textContent=needed.length?'还原必要点后可比较不同连接的删减费用。':'改成三个中心，可对照原规则的逐轮逆推表。';
+ const grid=$('rows');grid.replaceChildren();
+ for(let d=-1;d<=k;d++){
+   const tr=document.createElement('tr');if(h===base+d)tr.className='active';
+   for(let a of [base+d,d<0?'—':Math.min(d,k-1),d<0?'不可达':5*k-3-3*Math.min(k-1,d)]){
+     const td=document.createElement('td');td.textContent=a;tr.appendChild(td);
+   }
+   grid.appendChild(tr);
+ }
+}
+function layout(){
+ const k=+$('k').value,eps=5-+$('leaf').value;
+ const board=$('board'),base=5*k+1-eps;
+ const w=k===2?328:560,H=k<4?218:496;
+ $('h').min=base-1;$('h').max=base+k;$('h').value=base+1;
+ const centers=[[48,139],[280,139],[512,139],[512,357],[280,357]];
+ const pts={},lines=[];
+ let txt='',extra='';
+ nodes=[];links=[];
+ function pt(id,x,y){pts[id]=[x,y];nodes.push(id)}
+ function wire(a,b,i=0){lines.push([a,b,i]);}
+ function label(x,y,s){
+   txt+='<text x="'+x+'" y="'+y+'" fill="#51696a" font-family="Microsoft YaHei, sans-serif" font-size="17" text-anchor="middle">'+s+'</text>';
+ }
+ for(let j=0;j<k;j++){
+  const i=j+1,[x,y]=centers[j],sign=j<3?-1:1;
+  pt('c'+i,x,y);pt('t'+i,x,y+sign*77);wire('c'+i,'t'+i);
+  label(x,y+sign*115+6,'+'+(i===k?5-eps:5));
+  if(i===k)break;
+  const [x1,y1]=centers[i],dx=(x1-x)/4,dy=(y1-y)/4;
+  pt('L'+i,x+dx,y+dy);pt('u'+i,x+2*dx,y+2*dy);pt('R'+i,x+3*dx,y+3*dy);
+  pt('w'+i,x+2*dx+(dy?-85:0),y+2*dy+(dy?0:sign*77));
+  const arr=['c'+i,'L'+i,'u'+i,'R'+i,'c'+(i+1)];
+  for(let j=0;j<4;j++)wire(arr[j],arr[j+1],i);
+  wire('u'+i,'w'+i,i);
+  if(dy)label(x-171,y+2*dy+5,'第 '+i+' 处');
+  else label(x+2*dx,y-sign*61+5,'第 '+i+' 处');
+ }
+ lines.forEach(([a,b,i],j)=>{
+   const [x,y]=pts[a],[X,Y]=pts[b];
+   if(i)links.push(['e'+j,i]);
+   extra+='<line id="e'+j+'" x1="'+x+'" x2="'+X+'" y1="'+y+'" y2="'+Y+'" stroke="#68837d" stroke-width="3.5"/>';
+ });
+ board.style.aspectRatio=w+' / '+H;
+ board.innerHTML='<svg aria-hidden="true" viewBox="0 0 '+w+' '+H+'">'+extra+txt+'</svg>';
+ for(const id of nodes){
+   const btn=document.createElement('button');btn.id='n'+id;
+   btn.textContent=nice(id);btn.classList.toggle('old',id[0]==='u');
+   const [x,y]=pts[id];btn.style.left=100*x/w+'%';btn.style.top=100*y/H+'%';
+   if(k===2)btn.style.width='13%';
+   btn.onclick=()=>{if(missing.has(id))missing.delete(id);else missing.add(id);read()};
+   board.appendChild(btn);
+ }
+ read();
+}
+function init(){
+ $('k').value='3';$('leaf').value='5';missing=new Set(['w1']);layout()
+}
+$('one').onclick=()=>{missing=new Set(['L1','R1','w1']);read()};
+$('two').onclick=()=>{missing=new Set(['w1','w2']);read()};
+$('all').onclick=()=>{missing.clear();read()};
+$('restore').onclick=init;
+$('k').onchange=()=>{missing.clear();layout()};
+$('leaf').onchange=layout;
+$('h').oninput=read;
+init();
+</script></body></html>

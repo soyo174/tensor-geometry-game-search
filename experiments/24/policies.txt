@@ -1,0 +1,10 @@
+2 graphs=1 tests=1 mon=0 no_reacquisition=0
+3 graphs=1 tests=7 mon=0 no_reacquisition=0
+4 graphs=2 tests=69 mon=0 no_reacquisition=0
+5 graphs=3 tests=452 mon=0 no_reacquisition=0
+6 graphs=6 tests=3623 mon=0 no_reacquisition=0
+7 graphs=11 tests=25637 mon=0 no_reacquisition=0
+8 graphs=23 tests=200797 mon=0 no_reacquisition=0
+9 graphs=47 tests=1507603 mon=2 A=284 S=227 t=5 val=2 q=1 edges=0-1,0-2,0-3,0-4,1-5,5-6,6-7,6-8, no_reacquisition=0
+10 graphs=106 tests=12266326 mon=56 A=540 S=451 t=5 val=2 q=1 edges=0-1,0-2,0-3,0-4,0-5,1-6,6-7,7-8,7-9, no_reacquisition=0
+11 graphs=235 tests=97226839 mon=530 A=1052 S=899 t=5 val=2 q=1 edges=0-1,0-2,0-3,0-4,0-5,0-6,1-7,7-8,8-9,8-10, no_reacquisition=0

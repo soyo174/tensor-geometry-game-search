@@ -1,0 +1,25 @@
+nine_p 0 1 1 1 1 2 2 2 2 2 2
+nine_keep 0 1 1 1 1 1 2 2 2 2 2
+nine_fresh 0 1 1 1 1 2 2 2 2 2 2
+18 vertices include_9=1
+v 1 2 2 2 3 3 3 3 4 4 4
+p 1 1 1 2 2 2 2 3 3 3 3
+new_only 1 1 1 2 2 2 2 2 3 3 3
+first 0-1 2 3
+first 0-2 2 3
+first 0-3 2 2
+first 3-4 2 3
+first 2-5 3 3
+first 7-8 2 3
+18 vertices include_9=0
+v 1 2 2 2 3 3 3 3 3 4 4
+p 1 1 1 2 2 2 2 2 3 3 3
+new_only 1 1 1 2 2 2 2 2 3 3 3
+first 0-1 2 3
+first 0-2 2 2
+first 0-3 2 2
+first 3-4 2 3
+first 2-5 2 3
+first 7-8 2 3
+five_full 1 1 1 1 1 2 2 2 2 2 2
+five_less 1 1 1 1 1 1 1 1 1 1 1

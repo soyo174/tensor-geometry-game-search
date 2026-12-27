@@ -1,0 +1,312 @@
+{
+  "raw": [
+    {
+      "n": 1,
+      "inputs": 4,
+      "shifts": 1,
+      "new_reductions": 1,
+      "states": 4,
+      "actions": 0,
+      "max_states": 1
+    },
+    {
+      "n": 2,
+      "inputs": 28,
+      "shifts": 11,
+      "new_reductions": 13,
+      "states": 30,
+      "actions": 1,
+      "max_states": 3
+    },
+    {
+      "n": 3,
+      "inputs": 360,
+      "shifts": 166,
+      "new_reductions": 211,
+      "states": 447,
+      "actions": 54,
+      "max_states": 4
+    },
+    {
+      "n": 4,
+      "inputs": 8720,
+      "shifts": 4181,
+      "new_reductions": 5519,
+      "states": 13568,
+      "actions": 4330,
+      "max_states": 9
+    },
+    {
+      "n": 5,
+      "inputs": 2048,
+      "shifts": 758,
+      "new_reductions": 970,
+      "states": 8975,
+      "actions": 16881,
+      "max_states": 13
+    },
+    {
+      "n": 6,
+      "inputs": 480,
+      "shifts": 209,
+      "new_reductions": 240,
+      "states": 2589,
+      "actions": 8022,
+      "max_states": 22
+    },
+    {
+      "n": 7,
+      "inputs": 480,
+      "shifts": 217,
+      "new_reductions": 265,
+      "states": 3517,
+      "actions": 14976,
+      "max_states": 36
+    },
+    {
+      "n": 8,
+      "inputs": 480,
+      "shifts": 237,
+      "new_reductions": 288,
+      "states": 4716,
+      "actions": 25939,
+      "max_states": 53
+    },
+    {
+      "n": 9,
+      "inputs": 480,
+      "shifts": 200,
+      "new_reductions": 245,
+      "states": 7592,
+      "actions": 54532,
+      "max_states": 94
+    }
+  ],
+  "tree18": {
+    "n": 18,
+    "initial": 1,
+    "k": 4,
+    "cover": [
+      0,
+      4,
+      5,
+      7
+    ],
+    "new": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      7,
+      8,
+      9
+    ],
+    "old": [
+      6
+    ],
+    "shift": 0,
+    "fee_types": 4,
+    "states": 981,
+    "actions": 3792,
+    "p": [
+      [
+        0,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        7,
+        3
+      ]
+    ],
+    "v": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        4,
+        3
+      ],
+      [
+        8,
+        4
+      ]
+    ]
+  },
+  "tree18_without_9": {
+    "n": 18,
+    "initial": 1,
+    "k": 4,
+    "cover": [
+      0,
+      4,
+      5,
+      7
+    ],
+    "new": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      7,
+      8
+    ],
+    "old": [
+      6
+    ],
+    "shift": 0,
+    "fee_types": 4,
+    "states": 594,
+    "actions": 2052,
+    "p": [
+      [
+        0,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        8,
+        3
+      ]
+    ],
+    "v": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        4,
+        3
+      ],
+      [
+        9,
+        4
+      ]
+    ]
+  },
+  "small": {
+    "n": 16,
+    "initial": 1,
+    "k": 2,
+    "cover": [
+      2,
+      5
+    ],
+    "new": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "old": [
+      0
+    ],
+    "shift": 0,
+    "fee_types": 2,
+    "states": 135,
+    "actions": 393,
+    "p": [
+      [
+        0,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        9,
+        3
+      ]
+    ],
+    "v": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        4,
+        3
+      ]
+    ]
+  },
+  "large": {
+    "n": 140016,
+    "initial": 1,
+    "k": 2,
+    "cover": [
+      2,
+      5
+    ],
+    "new": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "old": [
+      0
+    ],
+    "shift": 0,
+    "fee_types": 2,
+    "states": 135,
+    "actions": 393,
+    "p": [
+      [
+        0,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        9,
+        3
+      ]
+    ],
+    "v": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        4,
+        3
+      ]
+    ]
+  }
+}
