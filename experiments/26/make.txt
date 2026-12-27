@@ -1,0 +1,22 @@
+leaf 16 c2 c3 u1 u2
+leaf 28 c3 t2 u1 u2
+leaf 24 c1 c2 u1 R2
+leaf 28 c1 u1 L2 R2
+leaf 28 c1 c2 u1 R2
+leaf 28 c1 c2 w1 R2
+leaf 27 c2 t1 L1 R2
+leaf 26 c3 L1 R1 u2
+leaf 28 c3 L1 R1 w2
+leaf 27 t3 L1 R1 R2
+attack ['c3', 'R2', ['c2', 't2', [], []], ['c1', 'L1', ['c2', 'L2', [], []], ['c2', 'R1', ['c1', 't1', ['u1', 'w1', [], []], []], ['c3', 't3', ['u2', 'w2', [], []], []]]]]
+full states searched 682 certificate 11
+-t1 states searched 984 certificate 29
+-t2 states searched 643 certificate 11
+-t3 states searched 854 certificate 25
+-L1 states searched 678 certificate 22
+-R1 states searched 779 certificate 22
+-w1 states searched 986 certificate 31
+-L2 states searched 652 certificate 17
+-R2 states searched 678 certificate 16
+-w2 states searched 901 certificate 30
+rows 40 instances 214

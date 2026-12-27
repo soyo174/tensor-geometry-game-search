@@ -1,0 +1,9 @@
+masks 4096 states 725287 actions 2675687 last finite time 47
+p29=2 count 1636 min 0 example 0
+p29=3 count 2366 min 2 example 9
+p29=4 count 94 min 7 example 247
+p29=5 count 0
+v29=2 count 900 min 0 example 0
+v29=3 count 1876 min 2 example 9
+v29=4 count 1319 min 4 example 27
+v29=5 count 1 min 12 example 4095

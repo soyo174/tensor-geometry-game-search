@@ -1,0 +1,45 @@
+k 3 T 28 threshold 4
+minus 3 ok 0
+minus 4 ok 0
+minus 5 ok 0
+minus 7 ok 0
+minus 8 ok 0
+minus 9 ok 0
+minus 11 ok 0
+minus 12 ok 0
+minus 13 ok 0
+total calls without cached result 2765
+k 4 T 33 threshold 6
+minus 3 ok 0
+minus 4 ok 0
+minus 5 ok 0
+minus 7 ok 0
+minus 8 ok 0
+minus 9 ok 0
+minus 11 ok 0
+minus 12 ok 0
+minus 13 ok 0
+minus 15 ok 0
+minus 16 ok 0
+minus 18 ok 0
+minus 19 ok 0
+total calls without cached result 63609
+k 5 T 38 threshold 8
+minus 3 ok 0
+minus 4 ok 0
+minus 5 ok 0
+minus 7 ok 0
+minus 8 ok 0
+minus 9 ok 0
+minus 11 ok 0
+minus 12 ok 0
+minus 13 ok 0
+minus 15 ok 0
+minus 16 ok 0
+minus 18 ok 0
+minus 19 ok 0
+minus 21 ok 0
+minus 22 ok 0
+minus 24 ok 0
+minus 25 ok 0
+total calls without cached result 1509112

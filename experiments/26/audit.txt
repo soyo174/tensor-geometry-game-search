@@ -1,0 +1,23 @@
+00 16 c2 c3 u1 u2
+01 28 c3 t2 u1 u2
+100 24 R2 c1 c2 u1
+101 28 L2 R2 c1 u1
+11000 28 R2 c1 c2 u1
+11001 28 R2 c1 c2 w1
+1101 27 L1 R2 c2 t1
+11100 26 L1 R1 c3 u2
+11101 28 L1 R1 c3 w2
+1111 27 L1 R1 R2 t3
+omission, records, actions, external, table_hits, fallback_hits
+full 11 64 0 41 23
+t1 29 169 4 105 64
+t2 11 53 0 41 12
+t3 25 144 1 88 56
+L1 22 116 0 60 56
+R1 22 118 0 62 56
+w1 31 192 4 110 82
+L2 17 83 0 53 30
+R2 16 79 0 41 38
+w2 30 182 1 98 84
+total 214 1200 10 699 501
+all rows passed

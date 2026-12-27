@@ -1,0 +1,4 @@
+40 labels, 214 instances and 9 requests agree with the paper
+13 reverse records, 4096 subsets and offline data agree
+49 horizons, including both short lists, agree with page 45
+128 ten-vertex lists agree with page 40
