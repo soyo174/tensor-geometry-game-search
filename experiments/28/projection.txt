@@ -1,0 +1,4 @@
+shapes=41 records=178791 minimal=597244
+one_end=1252 horizon_checks=13772 favorable_I=176212 favorable_II=5596
+untreated_losses=142 max_observed_minus_2H=0
+arm_checks=225

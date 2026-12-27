@@ -1,0 +1,2 @@
+shapes=76203 cuts=1492528 nonmax_forced=44790
+orientations=818074 pair_entries=9135258 flip_checks=199275

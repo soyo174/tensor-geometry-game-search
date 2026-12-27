@@ -1,0 +1,1 @@
+situations=26 horizon_rows=194 actual_first=8
