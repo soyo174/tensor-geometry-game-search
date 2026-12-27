@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';img-src data:">
+<title>最后一分还能拿到吗 · 博弈决策的张量几何 23</title>
+<style>
+:root{--ink:#152f34;--dim:#506467;--t:#005a54;--r:#993611;--line:#ccd9d4;--paper:#fbfaf6;--pale:#deede5;--orange:#fee4cf}
+*{box-sizing:border-box}html{background:#ecf0eb;color:var(--ink);font-family:"Microsoft YaHei",system-ui,sans-serif;font-size:15px}
+body{margin:0}main{max-width:1150px;margin:auto;background:var(--paper);min-height:100vh;padding:26px clamp(14px,4vw,50px) 40px}
+header,.head,.select,.nav,.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header{color:var(--t);justify-content:space-between;font-size:13px;letter-spacing:.09em;border-bottom:1px solid #829f97;padding-bottom:14px;font-weight:600}
+header span{font-family:Georgia,serif;font-size:20px}
+.head{justify-content:space-between;margin:20px 0 6px}h1,h2,h3,p{margin:0}
+h1,h2{font-family:"Noto Serif SC","SimSun",serif;letter-spacing:.02em}h1{font-size:clamp(23px,3.4vw,34px);color:var(--t)}
+h2{font-size:22px;color:var(--t);font-weight:bold}h3{font-size:16px}
+p{line-height:1.75}p.sub,small,.note{color:var(--dim);font-size:13px;line-height:1.78}
+button,select,input{font:inherit;accent-color:var(--t)}select,button{cursor:pointer;background:transparent;border:1px solid var(--line);border-radius:6px;padding:7px 14px;color:var(--t);font-weight:600}
+button:hover,select:hover{background:var(--pale)}button.sel,button.sel:hover,button[aria-pressed=true]{color:white;background:var(--t);border-color:var(--t)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f0a452;outline-offset:3px}
+button:disabled{opacity:.42;cursor:default}.stats{display:grid;grid-template-columns:repeat(4,1fr);margin:20px 0 21px;border:1px solid var(--line);background:white;border-radius:8px;overflow:hidden}
+.stat{padding:16px;border-left:1px solid var(--line)}.stat:first-child{border:0}.stat strong{display:block;font:600 31px/1.2 Georgia,serif;color:var(--t)}.stat:last-child{background:var(--orange)}.stat:last-child strong{color:var(--r)}
+
+#cases{margin:18px 0 0;display:flex;gap:6px;flex-wrap:wrap}#cases button{font-size:14px}
+.stats{margin:16px 0 17px}.stat strong{font-variant-numeric:tabular-nums}.stat small{font-size:13px}
+.columns{display:grid;grid-template-columns:1.05fr 1fr;gap:28px}.board{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:white}
+#graph{position:relative;aspect-ratio:480/240;width:100%;background-image:radial-gradient(#dfe6e1 .8px,transparent .9px);background-size:17px 17px}
+#graph svg{position:absolute;inset:0;width:100%;height:100%}
+#graph button{border:2px solid #33615e;transform:translate(-50%,-50%);position:absolute;display:grid;place-items:center;border-radius:50%;font:700 clamp(18px,2.4vw,24px) Georgia,serif;background:white;padding:0;color:#1b5750;width:11.5%;aspect-ratio:1/1}
+#graph button[aria-pressed=true]{background:var(--t);color:white;box-shadow:0 0 0 4px white}
+#graph button.old{border-color:var(--r);color:var(--r)}
+#graph button.old[aria-pressed=true]{background:var(--r);color:white}#graph button[aria-pressed=false]{border-style:dashed}
+#graph button:hover{outline:3px solid #efb06a;outline-offset:1px}
+.legend{background:#edf2ed;border-bottom:1px solid var(--line);padding:8px 12px;text-align:center;font-size:13px;color:var(--dim)}
+.legend b{color:var(--r)}.legend strong{color:var(--t)}.tweak,.subset{display:flex;align-items:center;gap:9px;padding:12px 15px;flex-wrap:wrap;border-top:1px solid var(--line)}
+.tweak label{font-weight:bold;min-width:90px;color:var(--t)}.tweak input{width:45%;flex:1;min-width:80px}.tweak button{padding:4px 10px;font-size:14px}
+.subset{font-size:14px}.subset b{color:var(--t);letter-spacing:.05em}
+#why{background:var(--pale);padding:13px 16px;min-height:77px;border-radius:6px;margin-top:13px}
+#why b{color:var(--t)}#cap{font-size:15px;line-height:1.75;margin:5px 0 10px}#cap b,.sub b{color:var(--t)}
+#cap .warn{display:block;color:var(--r);margin-top:4px;font-weight:600}#why .sub{margin-top:3px}
+table{border-collapse:collapse;width:100%;font-size:14px;background:white}
+td,th{border-bottom:1px solid var(--line);text-align:center;padding:6px 2px;font-variant-numeric:tabular-nums}
+th{background:#e3eee6;color:var(--t);font-weight:600}td:first-child{font-family:Georgia,serif;font-weight:bold;font-size:16px}
+th:first-child,td:first-child{width:19%}tr.loss td:last-child{color:var(--r);font-weight:bold;background:#fff1e7}
+h2{font-size:19px}h3{margin:15px 0 7px;color:var(--t)}.explain{margin:20px 0 0;border-top:1px solid #a3b5ae;padding-top:9px;font-size:14px}details summary{color:var(--t);font-weight:600;cursor:pointer;font-size:15px;padding:6px 0 9px}details p+p{margin-top:8px}
+@media(max-width:760px){.columns{grid-template-columns:1fr;gap:18px}.stat{padding:10px 11px}.stat strong{font-size:26px}.stats{grid-template-columns:repeat(2,1fr)}.stat:nth-child(3){border-left:0}.stat:nth-child(n+3){border-top:1px solid var(--line)}header span{font-size:16px}.head{margin:15px 0 4px}main{padding-top:18px}.stat small{font-size:12px}#cases button{padding:6px 9px}.sub{font-size:13px}.legend{font-size:12px;padding:8px 2px}.tweak{padding:10px}.tweak label{min-width:70px}.tweak input{min-width:60px}}
+</style></head>
+<body><main>
+<header>博弈决策的张量几何<span>23　/　末轮公式</span></header>
+<div class="head"><h1>最后一分还能拿到吗？</h1><button id="reset">还原示例</button></div>
+<p class="sub">点击图上的点，把它加入或移出目标。初始归属和实物边始终不变。拖动轮数可查看不同截止时间的保证分。</p>
+<div id="cases" role="group" aria-label="选择例图"></div>
+<section class="stats" aria-label="终局结果" aria-live="polite">
+<div class="stat"><small>原规则逆推　v</small><strong id="direct"></strong></div>
+<div class="stat"><small>末轮前独立保证　p</small><strong id="stable"></strong></div>
+<div class="stat"><small>合格覆盖上限　M</small><strong id="limit"></strong></div>
+<div class="stat"><small>末轮公式　min(p + 1, M)</small><strong id="formula"></strong></div>
+</section>
+<div class="columns">
+<section>
+<div class="board">
+<div class="legend"><b>棕色归甲</b>　<strong>绿色归乙</strong>　实心计分　空心不计分</div>
+<div id="graph" role="group" aria-label="点击切换目标"></div>
+<div class="tweak"><label for="h">剩余 <output id="steps" for="h"></output> 轮</label><input id="h" type="range" min="1" max="8" value="4" step="1"><button id="full">全选</button><button id="none">清空</button></div>
+<div class="subset">当前目标 <b id="target"></b></div>
+</div>
+<div id="why"></div>
+</section>
+<section>
+<h2>哪份覆盖封住了分数？</h2>
+<div id="cap"></div>
+<h3>只改一个点的计分资格</h3>
+<table><thead><tr><th>操作</th><th>独立保证</th><th>覆盖上限</th><th>终局分</th><th>分差</th></tr></thead><tbody id="list"></tbody></table>
+<p class="sub" style="margin-top:9px">每行都从当前设置重新计算。去掉某个目标可能同时改变上限和独立保证。改动计分资格后，甲仍需处理所有实物冲突。</p>
+</section></div>
+<div class="explain">
+<details><summary>这里的两套算法怎么算？</summary>
+<p>每轮乙可以点名甲持有的一条边，迫使甲交出其中一点，也可以放行。放行时甲能等待、交出一点，或点名一条两端都归乙的边，交由乙选择一个端点给甲。终局只算甲持有的目标。原规则逆推枚举所有动作，以甲尽量多拿、乙尽量少给来计算。</p>
+<p>独立保证只算末轮以前，允许在没有内部边时停下。每次问两个未持有的目标，得到一个后清掉它的全部在手邻点。两个回答都须有时间清完。合格覆盖必须碰到每条目标边，而且每组被遗漏的旧目标共有的邻域并集大小要严格大于这组的点数。独立覆盖还要求所选点互不相邻。</p>
+<p>上面四张小图里，甲的初始持有集都独立。界面枚举每个候选覆盖与每个遗漏子集。最后一格按第二十三稿定理 1 独立计算，可以用首格逐一核对。</p>
+</details></div>
+</main><script>
+'use strict';
+const cases=[
+ {name:'六点树 · 备用叶',labels:'abgcdz',A:'g',edges:'ab bg gc cd gz',xy:[[45,88],[143,88],[240,88],[337,88],[435,88],[240,190]],h:4,tip:'取消叶子 z。三轮内独立保证仍为 2，末轮却失去了点名 gz 的机会。'},
+ {name:'四点路 · 两端',labels:'1234',A:'',edges:'12 23 34',xy:[[65,120],[181,120],[299,120],[415,120]],h:2,tip:'先去掉两个端点，再逐个选回。只有两端都计分，先问中边的两种回答才能各自留下一次机会。'},
+ {name:'三叶星 · 两个上限',labels:'acbd',A:'a',edges:'ac bc dc',xy:[[74,120],[220,120],[383,55],[383,185]],h:3,tip:'看两种合格覆盖。即便它们大小不同，只要独立保证先卡住，代入末轮公式仍得到同一终局分。'},
+ {name:'四环加叶 · 联合检查',labels:'uvxyz',A:'uv',edges:'ux uy vx vy xz',xy:[[65,120],[297,120],[181,47],[181,193],[415,47]],h:1,tip:'旧目标 u、v 各有两个邻点，合起来仍只有两个。若只检查单点，就会把终局保证算低一分。'}
+];
+const $=id=>document.getElementById(id);
+function count(s){let k=0;while(s){s&=s-1;k++}return k}
+function bits(s){let a=[];for(;s;s&=s-1)a.push(s&-s);return a}
+const inf=Infinity, show=x=>x===inf?'∞':x;
+let graph,S,which=0;
+function makeGraph(c){
+ const names=[...c.labels],U=(1<<names.length)-1,points=bits(U);
+ const bit=a=>1<<names.indexOf(a),mask=s=>[...s].reduce((m,k)=>m|bit(k),0);
+ const A=mask(c.A),edges=c.edges.split(' ').map(mask);
+ const name=i=>names[Math.log2(i)],fmt=m=>m?'{'+bits(m).map(name).join(', ')+'}':'∅';
+ const nb=Array(U+1).fill(0),ind=Array(U+1).fill(true);
+ for(let i=0;i<=U;i++)for(let e of edges){if(e&i)nb[i]|=e&~i;if((e&i)===e)ind[i]=false}
+ if(!ind[A])throw Error('initial conflict');
+ return {...c,U,points,A,edges,name,fmt,nb,ind,cache:new Map()};
+}
+
+function compute(g,T,h){
+ const code=T*16+h;
+ if(g.cache.has(code))return g.cache.get(code);
+ const {U,edges,nb,A,ind}=g;
+ const old=A&T, memo1=new Map(),memo2=new Map();
+ function raw(I,t){
+  if(!t)return count(I&T);
+  const id=I*16+t;if(memo1.has(id))return memo1.get(id);
+  const next=J=>raw(J,t-1);
+  let pass=next(I),force=inf;
+  for(const x of bits(I))pass=Math.max(pass,next(I^x));
+  for(const e of edges){
+   const [x,y]=bits(e);
+   if(!(e&I))pass=Math.max(pass,Math.min(next(I|x),next(I|y)));
+   if((e&I)===e)force=Math.min(force,Math.max(next(I^x),next(I^y)));
+  }
+  const ans=Math.min(pass,force);memo1.set(id,ans);return ans;
+ }
+ function stable(I,t){
+  if(!t)return count(I&T);
+  const id=I*16+t;if(memo2.has(id))return memo2.get(id);
+  let val=count(I&T);
+  for(const x of bits(I))val=Math.max(val,stable(I^x,t-1));
+  for(const e of edges)if(!(e&I)&&(e&T)===e){
+   let lo=inf;
+   for(const x of bits(e)){
+    const w=count(nb[x]&I)+1;
+    if(w>t){lo=-1;break}
+    lo=Math.min(lo,stable((I&~nb[x])|x,t-w));
+   }
+   val=Math.max(val,lo);
+  }
+  memo2.set(id,val);return val;
+ }
+ let M=inf,Mi=inf,M1=inf,J=0,Ji=0,J1=0,bad=0;
+ for(let j=0;j<=U;j++)if(!(j&~T)&&ind[T&~j]){
+  const r=old&~j,sz=count(j);
+  if(bits(r).some(x=>count(nb[x]&T)<2))continue;
+  let fail=0;
+  for(let d=r;d;d=(d-1)&r)if(count(nb[d]&T)<=count(d)){fail=d;break}
+  if(sz<M1){M1=sz;J1=j;bad=fail}
+  if(fail)continue;
+  if(sz<M){M=sz;J=j}
+  if(ind[j]&&sz<Mi){Mi=sz;Ji=j}
+ }
+ const v=raw(A,h),p=stable(A,h-1),f=Math.min(p+1,M),f1=Math.min(p+1,M1);
+ if(f!==v||v!==Math.min(p+1,Mi))throw new Error('value mismatch');
+ const obj={p,v,f,f1,M,Mi,M1,J,Ji,J1,bad};g.cache.set(code,obj);return obj;
+}
+function draw(){
+ const {U,points,A,fmt,name,nb}=graph,h=+$('h').value;
+ const {p,v,f,f1,M,Mi,M1,J,Ji,J1,bad}=compute(graph,S,h);
+ for(const [id,value] of Object.entries({direct:v,stable:p,formula:f,steps:h,limit:M,target:fmt(S)}))$(id).textContent=value;
+ $('full').disabled=S===U;$('none').disabled=S===0;
+ points.forEach(x=>{
+  const el=$('n'+x);
+  el.setAttribute('aria-pressed',!!(S&x));
+  el.setAttribute('aria-label',name(x)+' 初归'+(x&A?'甲':'乙')+'，'+(x&S?'计分':'不计分'));
+ });
+ $('why').innerHTML='<p><b>'+(v>p?'最后一轮还能增一分。':'覆盖上限已经达到。')+'</b> '+(v>p?'甲可从 '+p+' 分提高到 '+v+' 分。':'甲可先稳住 '+p+' 分，最后一轮也无法保证更多。')+'</p><p class="sub">还原示例后试一试　'+graph.tip+'</p>';
+ $('cap').innerHTML='最小合格覆盖可取 <b>'+fmt(J)+'</b>，共 '+M+' 点。'+(Mi===inf?'不存在合格独立覆盖。':'加上独立要求，可取 <b>'+fmt(Ji)+'</b>，共 '+Mi+' 点。')+'<br>只检查单个旧点，会算得上限 '+M1+'、终局 '+f1+' 分。'+(bad&&M1<M?'<span class="warn">'+fmt(J1)+' 漏掉 '+fmt(bad)+'，这组旧点在目标中的邻域只有 '+fmt(nb[bad]&S)+'。</span>':'');
+ $('list').replaceChildren();
+ for(const x of points){
+  const other=compute(graph,S^x,h),d=other.v-v,row=document.createElement('tr');
+  if(d<0)row.className='loss';
+  for(let s of [(x&S?'− ':'+ ')+name(x),other.p,other.M,other.v,d>0?'+'+d:d===0?'0':'−'+(-d)]){
+   const td=document.createElement('td');td.textContent=s;row.appendChild(td);
+  }
+  $('list').appendChild(row);
+ }
+}
+function choose(i){
+ which=i;graph=makeGraph(cases[i]);S=graph.U;$('h').value=graph.h;
+ for(const [j,b] of [...$('cases').children].entries())b.setAttribute('aria-pressed',i===j);
+ const box=$('graph'),pos=x=>graph.xy[Math.log2(x)];
+ box.innerHTML='<svg aria-hidden="true" viewBox="0 0 480 240">'+graph.edges.map(e=>{
+   const [[x,y],[u,v]]=bits(e).map(pos);
+   return '<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="#6f8580" stroke-width="3"/>';
+ }).join('')+'</svg>';
+ for(const x of graph.points){
+  const el=document.createElement('button');el.id='n'+x;el.textContent=graph.name(x);
+  const [a,b]=pos(x);el.style.left=a/4.8+'%';el.style.top=b/2.4+'%';
+  el.classList.toggle('old',!!(x&graph.A));el.onclick=()=>{S^=x;draw()};box.appendChild(el);
+ }
+ draw();
+}
+cases.forEach((obj,i)=>{const el=document.createElement('button');el.textContent=obj.name;el.onclick=()=>choose(i);$('cases').appendChild(el)});
+$('reset').onclick=()=>choose(which);$('full').onclick=()=>{S=graph.U;draw()};$('none').onclick=()=>{S=0;draw()};$('h').oninput=draw;
+choose(0);
+</script></body></html>

@@ -1,0 +1,8 @@
+n=1 graphs=1 starts=4 hi=30 must2=0 lo=0 strictlo=0 damaged=0 sep=2 failures=0 families=5 nonempty=0 pairs=0
+n=2 graphs=2 starts=28 hi=276 must2=6 lo=56 strictlo=0 damaged=0 sep=8 failures=0 families=46 nonempty=3 pairs=1
+n=3 graphs=8 starts=360 hi=4780 must2=271 lo=2352 strictlo=252 damaged=21 sep=63 failures=0 families=800 nonempty=148 pairs=46
+n=4 graphs=64 starts=8720 hi=157039 must2=14127 lo=111272 strictlo=16632 damaged=972 sep=954 failures=0 families=26704 nonempty=8611 pairs=2467
+n=5 graphs=1024 starts=404000 hi=9812419 must2=1101168 lo=7993160 strictlo=1286040 damaged=56280 sep=27595 failures=0 families=1727264 nonempty=767968 pairs=200318
+n=6 graphs=180 starts=198208 hi=6432358 must2=777092 lo=5390938 strictlo=848078 damaged=28938 sep=8352 failures=0 families=1194432 nonempty=638650 pairs=148603
+n=7 graphs=80 starts=49020 hi=2115428 must2=247838 lo=1656844 strictlo=244104 damaged=31396 sep=6339 failures=0 families=418033 nonempty=240044 pairs=49780
+n=8 graphs=20 starts=31621 hi=1828199 must2=191019 lo=1319843 strictlo=137242 damaged=16845 sep=2522 failures=0 families=392553 nonempty=230044 pairs=41234

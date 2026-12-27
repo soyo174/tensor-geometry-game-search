@@ -1,0 +1,8 @@
+n=1 graphs=1 graphTargets=2 independentStarts=4 formulas=36 bases=4 diffCaps=0 diffFiniteCaps=0 capBinds=36 normalized=36
+n=2 graphs=2 graphTargets=8 independentStarts=28 formulas=252 bases=28 diffCaps=0 diffFiniteCaps=0 capBinds=251 normalized=252
+n=3 graphs=8 graphTargets=64 independentStarts=360 formulas=3240 bases=360 diffCaps=4 diffFiniteCaps=0 capBinds=3108 normalized=3240
+n=4 graphs=64 graphTargets=1024 independentStarts=8720 formulas=78480 bases=8732 diffCaps=389 diffFiniteCaps=12 capBinds=69506 normalized=78480
+n=5 graphs=1024 graphTargets=32768 independentStarts=404000 formulas=3636000 bases=405660 diffCaps=41638 diffFiniteCaps=1610 capBinds=2850858 normalized=3636000
+n=6 graphs=220 graphTargets=3520 independentStarts=62192 formulas=559728 bases=62623 diffCaps=10823 diffFiniteCaps=383 capBinds=381213 normalized=559728
+n=7 graphs=220 graphTargets=3520 independentStarts=81728 formulas=735552 bases=82712 diffCaps=23253 diffFiniteCaps=713 capBinds=399146 normalized=735552
+n=8 graphs=220 graphTargets=3520 independentStarts=109168 formulas=982512 bases=110871 diffCaps=39948 diffFiniteCaps=1119 capBinds=437677 normalized=982512
