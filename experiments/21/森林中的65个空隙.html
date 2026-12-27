@@ -1,0 +1,71 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 191 阶 · 森林中的 65 个空隙</title>
+<style>
+*{box-sizing:border-box}body{background:#f7f6ef;color:#1e353b;font:16px/1.75 system-ui,"Microsoft YaHei",sans-serif;margin:0}main{max-width:970px;margin:38px auto 65px;padding:0 22px}h1,h2,h3{line-height:1.38;font-family:Georgia,"SimSun",serif;color:#0a504e;margin:.52em 0}h1{text-wrap:balance;font-size:clamp(26px,4vw,43px)}h2{font-size:24px}h3{font-size:19px}p{margin:.65em 0}.key{font:600 14px/1.6 Consolas,monospace;color:#934427;letter-spacing:.12em}.muted{font-size:14px;color:#486065}.rule{margin:24px 0;border:0;border-top:1px solid #b3c7c2}
+.row{display:flex;align-items:center;gap:11px;flex-wrap:wrap}.row input{flex:1;min-width:125px;accent-color:#0e645f}
+button,a{font:inherit;color:#115853}button{border:1px solid #93aea7;background:#fffefa;border-radius:4px;padding:6px 13px;cursor:pointer}button.hot,button:hover:not(:disabled){background:#075954;color:white;border-color:#075954}button:disabled{cursor:default;opacity:.5}button:focus-visible{outline:3px solid #b4502b;outline-offset:2px}a{text-underline-offset:4px}output,strong{font-weight:700;color:#0f5954}.panel{background:#fffefa;border:1px solid #d1ddd5;padding:18px;margin:16px 0}.grid{display:grid;grid-template-columns:1.1fr 1fr 1fr;background:#e6efeb;padding:14px;gap:10px}.grid output{display:block;font:600 27px/1.2 Georgia,"SimSun",serif}.grid small{color:#48605e}.note{border-left:4px solid #0f625b;padding:10px 15px;background:#e7efeb;margin:12px 0}.warn{border-color:#a74b29;background:#f9e9dc}#dots{display:grid;grid-template-columns:repeat(13,1fr);gap:5px;margin:13px 0}#dots button{border:none;font:600 16px/1.2 Georgia;padding:7px 1px;background:#eef0ed;color:#62716f}#dots .live{background:#cce5dc;color:#064c47}#dots .slow{box-shadow:inset 0 -3px #b6512b}#dots .selected{background:#a14421;color:white}#steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(98px,1fr));gap:5px;margin:13px 0}#steps div{background:#f1f4ef;padding:7px 10px}#steps small{display:block;color:#455c5b}#steps b{font:600 19px Georgia;color:#0a504a}.bar{height:16px;background:#e6ece9;position:relative;margin-top:10px}.bar i{display:block;height:100%;background:#0f625c;transition:width .15s}.bar::after{position:absolute;content:"";top:-4px;bottom:-4px;left:95%;width:2px;background:#a34623}
+@media(max-width:550px){main{margin-top:20px;padding:0 13px}.panel{padding:11px}#dots{gap:3px}#dots button{font-size:14px;padding:8px 0}.grid{padding:10px;gap:6px}.grid output{font-size:21px}button{padding:5px 9px;font-size:14px}.row{gap:7px}.grid small{font-size:12px}}
+</style></head><body><main>
+<div class="key">博弈决策的张量几何　/　第二十一稿</div>
+<h1>为什么第 191 阶才看得见损失？</h1>
+<p>两条相同的路径，各有 64 对中心和 63 个共享旧点。甲还可以先点另一条独立边。检验时把其中一条路径的 191 个位置列入目标。甲已有 63 分，要在 86 轮内保证 65 分。</p>
+<hr class="rule"><h2>01　替乙回答每一次点名</h2>
+<p>甲按二分策略点名。乙给左端，就把剩余空隙缩到左边，给右端就缩到右边。也可以直接选择下面的编号，回放对应路径。</p>
+<div class="panel">
+<div class="grid"><div><small>可能的空隙</small><output id="bounds"></output></div><div><small>累计用时</small><output id="spent"></output></div><div><small>当前独立得分</small><output id="score"></output></div></div>
+<div id="dots"></div>
+<p class="muted">青色为仍可行的空隙。橙线标出唯一用满 85 轮的空隙 63。每行按编号从小到大排列。</p>
+<div id="next" class="note" role="status"></div>
+<div class="row"><button id="left" class="hot">给左端</button><button id="right" class="hot">给右端</button><button id="undo">退一步</button><button id="reset">重新开始</button><button id="hard">回放最慢路径</button></div>
+<div id="steps"></div>
+<p class="muted">每格显示收到的端点、累计用时和独立得分。左端带 12 片私有叶，右端带 10 片。计入取得本身和相邻且尚在手的共享旧点，通常分别用 14、12 轮。</p>
+<div class="row"><button id="full" class="hot">原有 86 轮</button><button id="less">先点独立边，剩 85 轮</button></div>
+<p id="result" class="note" role="status"></p>
+</div>
+<h2>02　改变允许的联合检验阶数</h2>
+<div class="row"><label for="limit">检验至</label><input id="limit" type="range" min="1" max="200" value="172"><output id="level"></output></div>
+<div class="bar"><i id="fill"></i></div>
+<p class="muted">横轴显示前 200 阶。红线是第 191 阶。</p>
+<div class="row"><button id="twice">2H = 172</button><button id="before">190 阶</button><button id="at">191 阶</button></div>
+<p id="cut" class="note" role="status"></p>
+<p>只要还能先点独立边，甲就能对两种应手同时保证没有目标受损。到第 191 阶，若先动左边路径，就检查右边那条完整路径，反过来也一样。任何首选都过不了这一阶。</p>
+<hr class="rule"><p class="muted">上半页逐次计算冲突邻点，下半页按论文定理 3 显示证明所得的判定。页面没有枚举 3,200 个顶点的所有目标。</p>
+<a href="博弈决策的森林反例与联合检验的树宽阈值.html#sec-37">阅读本地论文</a>　·　<a href="https://github.com/soyo174/tensor-geometry-game-search/tree/main/experiments/21">复算与数据</a>
+</main>
+<script>
+const id=x=>document.getElementById(x),set=(x,t)=>id(x).textContent=t;
+let choices=[],budget=86;
+function trace(){
+ let lo=0,hi=64,t=0,marks=new Set(),out=[];
+ for(const x of choices){
+  if(lo===hi)break;
+  let i=lo+Math.floor((hi-lo+1)/2),g=x==='L'?i-1:i;
+  t+=x==='L'?13:11;
+  if(g>0&&g<64&&!marks.has(g)){marks.add(g);t++}
+  out.push([x+i,t,63+out.length+1-marks.size]);
+  if(x==='L')hi=i-1;else lo=i
+ }
+ return {lo,hi,t,out};
+}
+function replay(g){choices=[];for(;;){const {lo,hi}=trace();if(lo===hi)break;choices.push(g<lo+Math.floor((hi-lo+1)/2)?'L':'R')}paint()}
+function paint(){
+ const {lo,hi,t,out}=trace(),done=lo===hi,pivot=lo+Math.floor((hi-lo+1)/2);
+ set('bounds',done?lo:lo+' – '+hi);set('spent',t+' 轮');set('score',done?64:63);
+ Array.from(id('dots').children).forEach((e,j)=>{e.className=[lo<=j&&j<=hi?'live':'',j===63?'slow':'',done&&j===lo?'selected':''].join(' ');e.setAttribute('aria-pressed',String(done&&j===lo))});
+ set('next',done?'已确定空隙 '+lo+'。还要留一轮点名未使用的完整对。':'下一步点第 '+pivot+' 对。给左端保留 '+lo+' 至 '+(pivot-1)+'，给右端保留 '+pivot+' 至 '+hi+'。');
+ for(const n of ['left','right'])id(n).disabled=done;
+ id('undo').disabled=!choices.length;
+ id('steps').innerHTML=out.map(a=>'<div><b>'+a[0]+'</b><small>'+a[1]+' 轮 · '+a[2]+' 分</small></div>').join('');
+ for(const [b,x] of [['less',85],['full',86]]){id(b).classList.toggle('hot',budget===x);id(b).setAttribute('aria-pressed',String(budget===x))}
+ let ok=t+1<=budget;
+ id('result').classList.toggle('warn',done&&!ok);
+ set('result',done?(ok?'本路径可得 65 分。站稳耗时 '+t+' 轮，'+(budget>t+1?'可以等待 '+(budget-t-1)+' 轮，':'')+'最后一轮再得一分。':'本路径只能拿到 64 分。站稳已用满 85 轮，缺少最后一次取得。'):'尚余 '+(budget-t)+' 轮。前面的取得通常只够抵消交出旧目标的损失。');
+}
+function cut(n){id('limit').value=n;set('level',n+' 阶');id('fill').style.width=(n/2)+'%';id('cut').classList.toggle('warn',n>=191);set('cut',n<191?'甲有严格主动权。独立边在检验范围内通过两种回答。':'双方均无严格主动权。完整路径第一次可以作为受损目标。')}
+for(let j=0;j<=64;j++){let el=document.createElement('button');el.textContent=j;el.setAttribute('aria-label','回放空隙 '+j);el.onclick=()=>replay(j);id('dots').appendChild(el)}
+id('left').onclick=()=>{choices.push('L');paint()};id('right').onclick=()=>{choices.push('R');paint()};
+id('undo').onclick=()=>{choices.pop();paint()};id('reset').onclick=()=>{choices=[];paint()};id('hard').onclick=()=>replay(63);
+id('less').onclick=()=>{budget=85;paint()};id('full').onclick=()=>{budget=86;paint()};
+for(const [s,v] of [['twice',172],['before',190],['at',191]])id(s).onclick=()=>cut(v);
+id('limit').oninput=e=>cut(+e.target.value);paint();cut(172);
+</script></body></html>

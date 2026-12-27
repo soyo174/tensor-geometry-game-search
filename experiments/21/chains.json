@@ -1,0 +1,80 @@
+[
+  {
+    "k": 3,
+    "C": 6,
+    "P": 2,
+    "H": 20,
+    "extra_fee": 0,
+    "copies": 2,
+    "segment_pairs": 4,
+    "min_active_targets": 11,
+    "states": 213594,
+    "profiles": 2312,
+    "jumps": 6
+  },
+  {
+    "k": 3,
+    "C": 8,
+    "P": 4,
+    "H": 28,
+    "extra_fee": 0,
+    "copies": 2,
+    "segment_pairs": 4,
+    "min_active_targets": 11,
+    "states": 234268,
+    "profiles": 2312,
+    "jumps": 6
+  },
+  {
+    "k": 4,
+    "C": 8,
+    "P": 2,
+    "H": 34,
+    "extra_fee": 0,
+    "copies": 1,
+    "segment_pairs": 8,
+    "min_active_targets": 23,
+    "states": 1572767,
+    "profiles": 3194,
+    "jumps": 2
+  },
+  {
+    "k": 4,
+    "C": 12,
+    "P": 5,
+    "H": 53,
+    "extra_fee": 0,
+    "copies": 1,
+    "segment_pairs": 8,
+    "min_active_targets": 23,
+    "states": 1879032,
+    "profiles": 3194,
+    "jumps": 2
+  },
+  {
+    "k": 3,
+    "C": 16,
+    "P": 2,
+    "H": 56,
+    "extra_fee": 6,
+    "copies": 2,
+    "segment_pairs": 4,
+    "min_active_targets": 13,
+    "states": 4975200,
+    "profiles": 6936,
+    "jumps": 6
+  },
+  {
+    "k": 3,
+    "C": 18,
+    "P": 2,
+    "H": 64,
+    "extra_fee": 8,
+    "copies": 2,
+    "segment_pairs": 4,
+    "min_active_targets": 13,
+    "states": 5632478,
+    "profiles": 6936,
+    "jumps": 6
+  }
+]
