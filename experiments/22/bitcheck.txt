@@ -1,0 +1,9 @@
+case=1 n=15 hub=0 targets=163 predicates=615 comparisons=2608 OK
+case=2 n=16 hub=1 targets=328 predicates=1158 comparisons=5248 OK
+case=3 n=14 hub=0 targets=112 predicates=414 comparisons=1792 OK
+case=4 n=15 hub=1 targets=222 predicates=788 comparisons=3552 OK
+case=5 n=14 hub=0 targets=112 predicates=354 comparisons=1792 OK
+case=6 n=15 hub=1 targets=224 predicates=684 comparisons=3584 OK
+case=7 n=13 hub=0 targets=108 predicates=403 comparisons=1728 OK
+case=8 n=13 hub=0 targets=86 predicates=344 comparisons=1376 OK
+TOTAL exact value checks=21680

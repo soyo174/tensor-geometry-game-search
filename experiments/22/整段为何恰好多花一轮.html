@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';img-src data:">
+<title>哪一段刚好赶上末轮 · 博弈决策的张量几何 22</title>
+<style>
+:root{--ink:#152f34;--dim:#506467;--t:#005a54;--r:#993611;--line:#ccd9d4;--paper:#fbfaf6;--pale:#deede5;--orange:#fee4cf}
+*{box-sizing:border-box}html{background:#ecf0eb;color:var(--ink);font-family:"Microsoft YaHei",system-ui,sans-serif;font-size:15px}
+body{margin:0}main{max-width:1150px;margin:auto;background:var(--paper);min-height:100vh;padding:26px clamp(14px,4vw,50px) 40px}
+header,.head,.select,.nav,.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header{color:var(--t);justify-content:space-between;font-size:13px;letter-spacing:.09em;border-bottom:1px solid #829f97;padding-bottom:14px;font-weight:600}
+header span{font-family:Georgia,serif;font-size:20px}
+.head{justify-content:space-between;margin:20px 0 6px}h1,h2,h3,p{margin:0}
+h1,h2{font-family:"Noto Serif SC","SimSun",serif;letter-spacing:.02em}h1{font-size:clamp(23px,3.4vw,34px);color:var(--t)}
+h2{font-size:22px;color:var(--t);font-weight:bold}h3{font-size:16px}
+p{line-height:1.75}p.sub,small,.note{color:var(--dim);font-size:13px;line-height:1.78}
+button,select,input{font:inherit;accent-color:var(--t)}select,button{cursor:pointer;background:transparent;border:1px solid var(--line);border-radius:6px;padding:7px 14px;color:var(--t);font-weight:600}
+button:hover,select:hover{background:var(--pale)}button.sel,button.sel:hover,button[aria-pressed=true]{color:white;background:var(--t);border-color:var(--t)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f0a452;outline-offset:3px}
+button:disabled{opacity:.42;cursor:default}.stats{display:grid;grid-template-columns:repeat(4,1fr);margin:20px 0 21px;border:1px solid var(--line);background:white;border-radius:8px;overflow:hidden}
+.stat{padding:16px;border-left:1px solid var(--line)}.stat:first-child{border:0}.stat strong{display:block;font:600 31px/1.2 Georgia,serif;color:var(--t)}.stat:last-child{background:var(--orange)}.stat:last-child strong{color:var(--r)}
+.nav{gap:24px;border-bottom:1px solid var(--line);margin:14px 0 18px}.nav button{border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 2px;color:var(--dim);font-size:16px}
+.nav button.on{color:var(--t);border-color:var(--t)}.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(265px,.8fr);align-items:start;gap:clamp(20px,4vw,44px)}
+#grid{display:grid;gap:3px;align-items:center;margin:10px 0;font:600 14px/1.1 Georgia,serif;text-align:center}
+#grid button,#grid span{display:flex;align-items:center;justify-content:center;min-width:0;height:clamp(20px,2.55vw,30px);padding:0;font-variant-numeric:tabular-nums}
+#grid button{color:#133d38;background:var(--bg);border:1px solid transparent;border-radius:4px;font-family:Georgia,serif}
+#grid button.odd{color:white;background:var(--r)}
+#grid button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}#grid span{font-size:12px;color:var(--dim);font-weight:400}
+#grid.dense{gap:2px;font-size:12px}#grid.dense button,#grid.dense span{height:23px}
+#grid button:hover{border-color:#004c49;z-index:1}
+.guide{border-top:3px solid var(--t);padding:17px 0 10px}.guide h2{font-size:23px}.guide p{margin:10px 0}.guide .key{background:#e7efea;padding:15px 17px;border-radius:6px;margin:18px 0;font-size:15px;line-height:1.8}
+.big{color:var(--r);font:600 38px/1.5 Georgia,serif} .label{color:var(--dim);font-size:13px}
+.tag{display:inline-block;padding:3px 9px;border-radius:5px;color:var(--t);background:var(--pale);font-weight:bold}
+.tag.hot{color:var(--r);background:var(--orange)}
+#letters{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-start;margin:14px 0}
+#letters div{min-width:37px;font:15px/1.4 Georgia,serif;text-align:center;border-radius:4px;padding:4px 6px;background:var(--pale);color:var(--t)}
+#letters div.off{background:#ebece7;color:#788787}
+#letters div>b{font-size:12px;display:block;margin-bottom:2px}
+.move{padding:10px 12px;background:var(--pale);color:var(--t);text-align:center;border-radius:6px;display:inline-block;margin:0 5px 6px 0}.move b{font:600 18px Georgia,serif}.move.here{background:var(--t);color:white}
+.row{justify-content:space-between;margin:12px 0}.row.start{justify-content:flex-start}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:right;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid var(--line);padding:10px 6px}td:first-child,th:first-child{text-align:left}th{font-size:13px;color:var(--t);background:#e5eee8}tr.active td{color:var(--t);font-weight:700;background:var(--pale)}
+.num{font-family:Georgia,serif;font-size:18px}.bar{height:13px;display:flex;gap:2px;margin:15px 0 5px}.bar i{flex:1;background:#d7e2de;border-radius:2px}.bar i.done{background:var(--t)}.bar i.tail{background:var(--r)}
+.foot{border-top:1px solid var(--line);margin-top:22px;padding-top:18px}.foot p{max-width:80ch}
+@media(max-width:760px){main{padding-top:16px}.head{gap:14px}.stats{margin:15px 0;grid-template-columns:repeat(2,1fr)}.stat{padding:10px 12px}.stat:nth-child(3){border-left:none}.stat:nth-child(n+3){border-top:1px solid var(--line)}.stat strong{font-size:25px}.two{grid-template-columns:minmax(0,1fr)}.nav{gap:16px}#grid{gap:2px;font-size:12px}#grid button,#grid span{height:25px}#grid.dense{font-size:10px;gap:1px}#grid.dense button,#grid.dense span{height:20px}#grid.dense span{font-size:10px}.guide{padding-top:12px}header{letter-spacing:0}button,select{padding:6px 9px}h2{font-size:20px}.stat small{font-size:12px}.nav button{font-size:15px}td,th{font-size:12px;padding:8px 4px}}
+@media(max-width:350px){#grid.dense{font-size:9px}#grid.dense span{font-size:8px}.nav{gap:10px}}
+</style></head>
+<body><main><header>博弈决策的张量几何 　/　第二十二稿<span>22</span></header>
+<div class="head"><h1>哪一段刚好赶上末轮？</h1><div id="cases" class="select" aria-label="选择实例"></div></div>
+<p class="sub">同样的点对排在两条独立的链上。先在别处花掉一轮，再看一条链上还能否拿到最后一分。</p>
+<div class="stats" id="stats"></div>
+<div class="nav">
+<button id="tab0" aria-controls="interval" class="on">连续区间费用</button>
+<button id="tab1" aria-controls="traces">逐步复盘</button>
+<button id="tab2" aria-controls="cut">检验阶数</button>
+</div>
+<section id="interval">
+<div class="two"><div>
+<h2 id="gridtitle"></h2><p class="note">行是起始对，列是终止对。选择格子查看这一段的最坏用时。</p>
+<div id="grid"></div>
+<p id="gridfoot" class="note"></p>
+</div>
+<div class="guide">
+<h2 id="intervaltitle"></h2><div id="cost" aria-live="polite"></div>
+<p id="need"></p><div id="letters"></div>
+<small>每个小格上方是对编号，下方分别为收到左端与右端时的基础轮数。共享旧点只交一次。</small>
+<p class="key" id="why"></p>
+<div class="row start"><button id="all">查看整条链</button><button id="replay" class="sel">复盘最慢应答 →</button></div></div>
+</div></section>
+<section id="traces" hidden>
+<div class="two"><div><h2>实际询问与应答</h2>
+<div class="row start"><label for="gap">空隙编号</label><select id="gap"></select><button id="worst">最慢应答</button></div>
+<p class="note">L 表示收到左端，R 表示收到右端。交出旧点的时间已经计入。点选应答可以跳到相应步骤。</p>
+<div id="moves" style="margin:15px 0 8px"></div>
+<table><thead><tr><th>收到</th><th>新交共享点</th><th>耗时</th><th>累计</th><th>得分</th></tr></thead><tbody id="steps"></tbody></table>
+<div class="row"><button id="back">上一步</button><span id="stepcount"></span><button id="next">下一步</button></div>
+</div>
+<div class="guide"><h2>最后一轮还在吗？</h2>
+<div class="row start"><button id="pre">直接开始</button><button id="post">先用一轮</button></div>
+<div id="progress" class="bar"></div><div id="stamp" class="note"></div>
+<div class="key" id="finish" aria-live="polite"></div><p id="explain"></p>
+</div>
+</div></section>
+<section id="cut" hidden>
+<div class="two"><div><h2>同时检验多少个点？</h2>
+<div class="row"><label for="order">目标大小上限 j</label><output class="num" id="j"></output></div>
+<input id="order" type="range" min="1" style="width:100%">
+<div class="row start"><button id="twice">2H</button><button id="before">分界前一阶</button><button id="at">到达分界</button></div>
+<p class="note">完整目标包括整条链的两列中心和夹在中间的所有共享旧点。缺少其中任意一点，都要重新计算可用区间。</p>
+</div><div class="guide"><span class="tag" id="result"></span><p class="key" id="cutreason" aria-live="polite"></p>
+<p class="note">这一页依据论文定理 3 展示具体起点的精确判定。它没有穷举图上的所有目标。</p></div></div>
+</section>
+<div class="foot"><p class="note">数据来自配套程序 walks.py。每个实例都只用普通顶点和边。共有两条相同且互不相交的链，另有一条独立边。单次复盘显示所选策略的一条应答，最优性的证明见正文第 8–15 页。</p></div>
+</main><script>
+const records=[{"H":16,"pairs":12,"rank":35,"vertices":158,"paths":13,"histogram":{"8":1,"10":1,"12":3,"13":3,"14":4,"15":1},"depths":{"3":4,"4":7,"5":2},"first_slowest":{"gap":1,"rounds":15,"steps":[["L8",3,3,11,7],["L5",2,5,11,4],["L3",2,7,11,2],["L2",3,10,11,1],["R1",5,15,12,0]],"last_pair":4},"walks":[{"gap":0,"rounds":12,"steps":[["L8",3,3,11,7],["L5",2,5,11,4],["L3",2,7,11,2],["L2",3,10,11,1],["L1",2,12,12,0]],"last_pair":4},{"gap":1,"rounds":15,"steps":[["L8",3,3,11,7],["L5",2,5,11,4],["L3",2,7,11,2],["L2",3,10,11,1],["R1",5,15,12,0]],"last_pair":4},{"gap":2,"rounds":10,"steps":[["L8",3,3,11,7],["L5",2,5,11,4],["L3",2,7,11,2],["R2",3,10,12,0]],"last_pair":1},{"gap":3,"rounds":13,"steps":[["L8",3,3,11,7],["L5",2,5,11,4],["R3",6,11,11,3],["L4",2,13,12,0]],"last_pair":1},{"gap":4,"rounds":14,"steps":[["L8",3,3,11,7],["L5",2,5,11,4],["R3",6,11,11,3],["R4",3,14,12,0]],"last_pair":1},{"gap":5,"rounds":13,"steps":[["L8",3,3,11,7],["R5",6,9,11,5],["L7",2,11,11,6],["L6",2,13,12,0]],"last_pair":1},{"gap":6,"rounds":14,"steps":[["L8",3,3,11,7],["R5",6,9,11,5],["L7",2,11,11,6],["R6",3,14,12,0]],"last_pair":1},{"gap":7,"rounds":14,"steps":[["L8",3,3,11,7],["R5",6,9,11,5],["R7",5,14,12,0]],"last_pair":1},{"gap":8,"rounds":8,"steps":[["R8",4,4,11,8],["L10",3,7,11,9],["L9",1,8,12,0]],"last_pair":1},{"gap":9,"rounds":12,"steps":[["R8",4,4,11,8],["L10",3,7,11,9],["R9",5,12,12,0]],"last_pair":1},{"gap":10,"rounds":13,"steps":[["R8",4,4,11,8],["R10",4,8,11,10],["L12",3,11,11,11],["L11",2,13,12,0]],"last_pair":1},{"gap":11,"rounds":14,"steps":[["R8",4,4,11,8],["R10",4,8,11,10],["L12",3,11,11,11],["R11",3,14,12,0]],"last_pair":1},{"gap":12,"rounds":12,"steps":[["R8",4,4,11,8],["R10",4,8,11,10],["R12",4,12,12,0]],"last_pair":1}],"word":[[2,6],[3,4],[2,6],[3,4],[2,6],[3,4],[2,6],[3,4],[2,6],[3,4],[3,4],[3,4]],"intervals":[[6,8,10,10,12,12,12,14,14,14,14,15],[4,6,8,10,10,12,12,12,14,14,14],[6,8,10,10,12,12,12,14,14,14],[4,6,8,10,10,12,12,12,14],[6,8,10,10,12,12,12,14],[4,6,8,10,10,12,12],[6,8,10,10,12,12],[4,6,8,8,10],[6,8,8,10],[4,6,8],[4,6],[4]]},{"H":18,"pairs":13,"rank":38,"vertices":198,"paths":14,"histogram":{"12":1,"13":2,"14":4,"15":2,"16":3,"17":2},"depths":{"1":1,"4":4,"5":7,"6":2},"first_slowest":{"gap":1,"rounds":17,"steps":[["L13",2,2,12,12],["L8",3,5,12,7],["L5",2,7,12,4],["L3",2,9,12,2],["L2",3,12,12,1],["R1",5,17,13,0]],"last_pair":4},"walks":[{"gap":0,"rounds":14,"steps":[["L13",2,2,12,12],["L8",3,5,12,7],["L5",2,7,12,4],["L3",2,9,12,2],["L2",3,12,12,1],["L1",2,14,13,0]],"last_pair":4},{"gap":1,"rounds":17,"steps":[["L13",2,2,12,12],["L8",3,5,12,7],["L5",2,7,12,4],["L3",2,9,12,2],["L2",3,12,12,1],["R1",5,17,13,0]],"last_pair":4},{"gap":2,"rounds":12,"steps":[["L13",2,2,12,12],["L8",3,5,12,7],["L5",2,7,12,4],["L3",2,9,12,2],["R2",3,12,13,0]],"last_pair":1},{"gap":3,"rounds":15,"steps":[["L13",2,2,12,12],["L8",3,5,12,7],["L5",2,7,12,4],["R3",6,13,12,3],["L4",2,15,13,0]],"last_pair":1},{"gap":4,"rounds":16,"steps":[["L13",2,2,12,12],["L8",3,5,12,7],["L5",2,7,12,4],["R3",6,13,12,3],["R4",3,16,13,0]],"last_pair":1},{"gap":5,"rounds":15,"steps":[["L13",2,2,12,12],["L8",3,5,12,7],["R5",6,11,12,5],["L7",2,13,12,6],["L6",2,15,13,0]],"last_pair":1},{"gap":6,"rounds":16,"steps":[["L13",2,2,12,12],["L8",3,5,12,7],["R5",6,11,12,5],["L7",2,13,12,6],["R6",3,16,13,0]],"last_pair":1},{"gap":7,"rounds":16,"steps":[["L13",2,2,12,12],["L8",3,5,12,7],["R5",6,11,12,5],["R7",5,16,13,0]],"last_pair":1},{"gap":8,"rounds":13,"steps":[["L13",2,2,12,12],["R8",4,6,12,8],["L11",3,9,12,10],["L10",2,11,12,9],["L9",2,13,13,0]],"last_pair":1},{"gap":9,"rounds":14,"steps":[["L13",2,2,12,12],["R8",4,6,12,8],["L11",3,9,12,10],["L10",2,11,12,9],["R9",3,14,13,0]],"last_pair":1},{"gap":10,"rounds":14,"steps":[["L13",2,2,12,12],["R8",4,6,12,8],["L11",3,9,12,10],["R10",5,14,13,0]],"last_pair":1},{"gap":11,"rounds":13,"steps":[["L13",2,2,12,12],["R8",4,6,12,8],["R11",4,10,12,11],["L12",3,13,13,0]],"last_pair":1},{"gap":12,"rounds":17,"steps":[["L13",2,2,12,12],["R8",4,6,12,8],["R11",4,10,12,11],["R12",7,17,13,0]],"last_pair":1},{"gap":13,"rounds":14,"steps":[["R13",14,14,13,0]],"last_pair":1}],"word":[[2,6],[3,4],[2,6],[3,4],[2,6],[3,4],[2,6],[3,4],[3,4],[2,6],[3,4],[4,8],[2,14]],"intervals":[[6,8,10,10,12,12,12,14,14,14,14,16,17],[4,6,8,10,10,12,12,12,14,14,14,16],[6,8,10,10,12,12,12,14,14,14,16],[4,6,8,10,10,12,12,12,14,16],[6,8,10,10,12,12,12,14,16],[4,6,8,8,10,10,12,14],[6,8,8,10,10,12,14],[4,6,8,10,12,14],[4,6,8,12,14],[6,8,12,14],[4,8,14],[8,14],[14]]},{"H":28,"pairs":21,"rank":62,"vertices":440,"paths":22,"histogram":{"15":1,"16":1,"20":3,"21":1,"22":2,"23":1,"24":1,"25":2,"26":5,"27":5},"depths":{"1":1,"3":2,"5":4,"6":4,"7":6,"8":3,"9":2},"first_slowest":{"gap":1,"rounds":27,"steps":[["L21",3,3,20,20],["L19",2,5,20,18],["L13",2,7,20,12],["L9",2,9,20,8],["L7",2,11,20,6],["L5",2,13,20,4],["L3",2,15,20,2],["L2",5,20,20,1],["R1",7,27,21,0]],"last_pair":4},"walks":[{"gap":0,"rounds":22,"steps":[["L21",3,3,20,20],["L19",2,5,20,18],["L13",2,7,20,12],["L9",2,9,20,8],["L7",2,11,20,6],["L5",2,13,20,4],["L3",2,15,20,2],["L2",5,20,20,1],["L1",2,22,21,0]],"last_pair":4},{"gap":1,"rounds":27,"steps":[["L21",3,3,20,20],["L19",2,5,20,18],["L13",2,7,20,12],["L9",2,9,20,8],["L7",2,11,20,6],["L5",2,13,20,4],["L3",2,15,20,2],["L2",5,20,20,1],["R1",7,27,21,0]],"last_pair":4},{"gap":2,"rounds":20,"steps":[["L21",3,3,20,20],["L19",2,5,20,18],["L13",2,7,20,12],["L9",2,9,20,8],["L7",2,11,20,6],["L5",2,13,20,4],["L3",2,15,20,2],["R2",5,20,21,0]],"last_pair":1},{"gap":3,"rounds":25,"steps":[["L21",3,3,20,20],["L19",2,5,20,18],["L13",2,7,20,12],["L9",2,9,20,8],["L7",2,11,20,6],["L5",2,13,20,4],["R3",8,21,20,3],["L4",4,25,21,0]],"last_pair":1},{"gap":4,"rounds":26,"steps":[["L21",3,3,20,20],["L19",2,5,20,18],["L13",2,7,20,12],["L9",2,9,20,8],["L7",2,11,20,6],["L5",2,13,20,4],["R3",8,21,20,3],["R4",5,26,21,0]],"last_pair":1},{"gap":5,"rounds":23,"steps":[["L21",3,3,20,20],["L19",2,5,20,18],["L13",2,7,20,12],["L9",2,9,20,8],["L7",2,11,20,6],["R5",8,19,20,5],["L6",4,23,21,0]],"last_pair":1},{"gap":6,"rounds":24,"steps":[["L21",3,3,20,20],["L19",2,5,20,18],["L13",2,7,20,12],["L9",2,9,20,8],["L7",2,11,20,6],["R5",8,19,20,5],["R6",5,24,21,0]],"last_pair":1},{"gap":7,"rounds":21,"steps":[["L21",3,3,20,20],["L19",2,5,20,18],["L13",2,7,20,12],["L9",2,9,20,8],["R7",8,17,20,7],["L8",4,21,21,0]],"last_pair":1},{"gap":8,"rounds":22,"steps":[["L21",3,3,20,20],["L19",2,5,20,18],["L13",2,7,20,12],["L9",2,9,20,8],["R7",8,17,20,7],["R8",5,22,21,0]],"last_pair":1},{"gap":9,"rounds":26,"steps":[["L21",3,3,20,20],["L19",2,5,20,18],["L13",2,7,20,12],["R9",8,15,20,9],["L12",5,20,20,11],["L11",2,22,20,10],["L10",4,26,21,0]],"last_pair":1},{"gap":10,"rounds":27,"steps":[["L21",3,3,20,20],["L19",2,5,20,18],["L13",2,7,20,12],["R9",8,15,20,9],["L12",5,20,20,11],["L11",2,22,20,10],["R10",5,27,21,0]],"last_pair":1},{"gap":11,"rounds":27,"steps":[["L21",3,3,20,20],["L19",2,5,20,18],["L13",2,7,20,12],["R9",8,15,20,9],["L12",5,20,20,11],["R11",7,27,21,0]],"last_pair":1},{"gap":12,"rounds":20,"steps":[["L21",3,3,20,20],["L19",2,5,20,18],["L13",2,7,20,12],["R9",8,15,20,9],["R12",5,20,21,0]],"last_pair":1},{"gap":13,"rounds":26,"steps":[["L21",3,3,20,20],["L19",2,5,20,18],["R13",8,13,20,13],["L17",2,15,20,16],["L16",5,20,20,15],["L15",2,22,20,14],["L14",4,26,21,0]],"last_pair":1},{"gap":14,"rounds":27,"steps":[["L21",3,3,20,20],["L19",2,5,20,18],["R13",8,13,20,13],["L17",2,15,20,16],["L16",5,20,20,15],["L15",2,22,20,14],["R14",5,27,21,0]],"last_pair":1},{"gap":15,"rounds":27,"steps":[["L21",3,3,20,20],["L19",2,5,20,18],["R13",8,13,20,13],["L17",2,15,20,16],["L16",5,20,20,15],["R15",7,27,21,0]],"last_pair":1},{"gap":16,"rounds":20,"steps":[["L21",3,3,20,20],["L19",2,5,20,18],["R13",8,13,20,13],["L17",2,15,20,16],["R16",5,20,21,0]],"last_pair":1},{"gap":17,"rounds":25,"steps":[["L21",3,3,20,20],["L19",2,5,20,18],["R13",8,13,20,13],["R17",8,21,20,17],["L18",4,25,21,0]],"last_pair":1},{"gap":18,"rounds":26,"steps":[["L21",3,3,20,20],["L19",2,5,20,18],["R13",8,13,20,13],["R17",8,21,20,17],["R18",5,26,21,0]],"last_pair":1},{"gap":19,"rounds":15,"steps":[["L21",3,3,20,20],["R19",8,11,20,19],["L20",4,15,21,0]],"last_pair":1},{"gap":20,"rounds":16,"steps":[["L21",3,3,20,20],["R19",8,11,20,19],["R20",5,16,21,0]],"last_pair":1},{"gap":21,"rounds":26,"steps":[["R21",26,26,21,0]],"last_pair":1}],"word":[[2,8],[5,6],[2,8],[5,6],[2,8],[5,6],[2,8],[5,6],[2,8],[5,6],[2,8],[5,6],[2,8],[5,6],[2,8],[5,6],[2,8],[5,6],[2,8],[5,6],[3,26]],"intervals":[[8,12,14,14,16,16,16,18,18,20,20,20,22,22,22,22,22,22,24,24,27],[6,8,12,14,14,16,16,16,18,18,20,20,20,22,22,22,22,22,22,26],[8,12,14,14,16,16,16,18,18,20,20,20,22,22,22,22,22,22,26],[6,8,12,14,14,16,16,16,18,18,20,20,20,22,22,22,22,26],[8,12,14,14,16,16,16,18,18,20,20,20,22,22,22,22,26],[6,8,12,14,14,16,16,16,18,18,20,20,20,22,22,26],[8,12,14,14,16,16,16,18,18,20,20,20,22,22,26],[6,8,12,14,14,16,16,16,18,18,20,20,20,26],[8,12,14,14,16,16,16,18,18,20,20,20,26],[6,8,12,14,14,16,16,16,18,18,20,26],[8,12,14,14,16,16,16,18,18,20,26],[6,8,12,14,14,16,16,16,18,26],[8,12,14,14,16,16,16,18,26],[6,8,12,14,14,16,16,26],[8,12,14,14,16,16,26],[6,8,12,14,14,26],[8,12,14,14,26],[6,8,12,26],[8,12,26],[6,26],[26]]}];
+const $=id=>document.getElementById(id);
+let which=0,o=records[0],current=0,step=0,loss=0;
+function selectCase(i){
+ which=i;o=records[i];current=o.first_slowest.gap;step=o.walks[current].steps.length;loss=0;
+ for(let [k,b] of Array.from($('cases').children).entries())b.setAttribute('aria-pressed',i===k);
+ $('stats').innerHTML=[['总顶点',o.vertices],['两倍时域 2H',2*o.H],['末轮前预算',o.H-1],['首次失效的阶数',o.rank]].map(x=>'<div class="stat"><small>'+x[0]+'</small><strong>'+x[1]+'</strong></div>').join('');
+ let n=o.pairs;
+ $('gridtitle').textContent=n+' 对，'+(n*(n+1)/2)+' 个非空区间';
+ $('gridfoot').textContent='棕色为整条链的奇数费用，绿色为其余 '+(n*(n+1)/2-1)+' 段的偶数费用。';
+ let g=$('grid');g.style.gridTemplateColumns='repeat('+(n+1)+',minmax(0,1fr))';g.innerHTML='';g.className=n>14?'dense':'';
+ for(let a=0;a<=n;a++)for(let b=0;b<=n;b++){
+   if(!a||!b||b<a){let v=document.createElement('span');v.textContent=!a||!b?(a||b||''):'';g.append(v);continue}
+   let x=document.createElement('button'),v=o.intervals[a-1][b-a];
+   x.textContent=v;x.style.setProperty('--bg','hsl(165 32% '+(95-25*v/o.H)+'%)');
+   x.className=v%2?'odd':'';x.setAttribute('aria-label','第 '+a+' 至 '+b+' 对，费用 '+v);
+   x.id='box'+a+'_'+b;
+   x.onclick=()=>showBlock(a,b);g.append(x)
+ }
+ $('gap').replaceChildren(...o.walks.map(t=>new Option(t.gap+'　·　'+t.rounds+' 轮',t.gap)));
+ $('order').max=o.rank+4;$('order').value=2*o.H;
+ showBlock(1,n);trace();order();
+}
+function showBlock(a,b){
+ let v=o.intervals[a-1][b-a],el=$('box'+a+'_'+b);
+ let prior=$('grid').querySelector('[aria-pressed=true]');if(prior)prior.setAttribute('aria-pressed','false');
+ el.setAttribute('aria-pressed','true');
+ $('intervaltitle').textContent='第 '+a+' 至 '+b+' 对';
+ $('cost').innerHTML='<span class="big">'+v+'</span> 轮　<span class="tag'+(v%2?' hot':'')+'">'+(v%2?'奇数':'偶数')+'</span>';
+ $('need').textContent='计入 '+(2*(b-a+1))+' 个中心与 '+(b-a)+' 个内部共享旧点，合计 '+(3*(b-a+1)-1)+' 个目标。';
+ $('letters').innerHTML=o.word.map(([x,y],i)=>'<div class="'+(i+1<a||i+1>b?'off':'')+'"><b>'+(i+1)+'</b>'+x+' / '+y+'</div>').join('');
+ $('why').textContent=v%2?'完整区间净增一分需要 '+v+' 轮，恰好留下末轮。如果在另一条链或独立边上先用一轮，就保不住最后一分。':'这一段只需 '+v+' 轮。所有真区间的费用都是偶数，相加仍无法恰好用满 '+(o.H-1)+' 轮。相邻两段的共同计费见引理 4。';
+}
+function switchTab(k){
+ ['interval','traces','cut'].forEach((x,i)=>{$(x).hidden=i!==k;$('tab'+i).classList.toggle('on',i===k);$('tab'+i).setAttribute('aria-expanded',i===k)})
+}
+function trace(){
+ let t=o.walks[current],nn=t.steps.length;
+ $('gap').value=current;
+ $('pre').setAttribute('aria-pressed',!loss);$('post').setAttribute('aria-pressed',!!loss);
+ $('moves').innerHTML=t.steps.map((x,i)=>'<button class="move'+(step===i+1?' here':'')+'" data-go="'+(i+1)+'"><b>'+x[0]+'</b></button>').join('');
+ $('steps').innerHTML=t.steps.map((x,i)=>'<tr class="'+(step===i+1?'active':'')+'"><td>'+x[0]+'</td><td>'+(x[4]?'g'+x[4]:'无')+'</td><td>'+x[1]+'</td><td>'+x[2]+'</td><td>'+x[3]+'</td></tr>').join('');
+ $('back').disabled=!step;$('next').disabled=step===nn;
+ $('stepcount').textContent='已取得 '+step+' / '+nn+' 次';
+ let spent=step?t.steps[step-1][2]:0, budget=o.H-loss;
+ $('progress').innerHTML=Array.from({length:budget},(_,i)=>'<i class="'+(i<spent?'done':i===budget-1?'tail':'')+'"></i>').join('');
+ $('stamp').textContent='在这条链上已用 '+spent+' 轮，还余 '+(budget-spent)+' 轮。';
+ $('finish').textContent=step<nn?'还需完成 '+(nn-step)+' 次取得。按当前回答走到叶子，共需 '+t.rounds+' 轮。':
+ (spent<budget?'还能点第 '+t.last_pair+' 对。到末轮可保 '+(o.pairs+1)+' 分。':'时间用尽。已独立拿到 '+o.pairs+' 分，无法再用一次末轮点名。');
+ $('explain').textContent=t.rounds===o.H-1?'这条支路恰好用满末轮以前的预算。少一轮时，对手能阻止甲保证相同的终局得分。':'这条回答比较快。最坏应答需要 '+(o.H-1)+' 轮站稳，甲要能应付每一种回答。';
+}
+function order(){
+ let j=+$('order').value,ok=j<o.rank;
+ $('j').textContent=j;$('result').className='tag'+(ok?'':' hot');$('result').textContent=ok?'甲有严格主动权':'双方均无严格主动权';
+ $('cutreason').textContent=ok?'目标至多含 '+j+' 个点，容不下完整的 '+o.rank+' 点区间。先点独立边，两种回答都不会损害这样的目标。':'目标已可覆盖整条链。先点任意一条边，都能选到未动过的整链，使保证由 '+(o.pairs+1)+' 分降为 '+o.pairs+' 分。';
+}
+records.forEach((s,i)=>{let x=document.createElement('button');x.textContent=s.H+' 轮';x.onclick=()=>selectCase(i);$('cases').append(x)});
+for(let k=0;k<3;k++)$('tab'+k).onclick=()=>switchTab(k);
+$('all').onclick=()=>showBlock(1,o.pairs);
+$('gap').onchange=()=>{current=+$('gap').value;step=o.walks[current].steps.length;trace()};
+$('worst').onclick=()=>{current=o.first_slowest.gap;step=o.walks[current].steps.length;trace()};
+$('replay').onclick=()=>{$('worst').click();switchTab(1)};
+$('moves').onclick=ev=>{let b=ev.target.closest('button[data-go]');if(b){step=+b.dataset.go;trace()}};
+$('back').onclick=()=>{if(step>0)step--;trace()};$('next').onclick=()=>{if(step<o.walks[current].steps.length)step++;trace()};
+$('pre').onclick=()=>{loss=0;trace()};$('post').onclick=()=>{loss=1;trace()};
+$('order').oninput=order;
+for(let id of ['twice','before','at'])$(id).onclick=()=>{$('order').value=id==='twice'?2*o.H:o.rank-(id==='before'?1:0);order()};
+selectCase(0);switchTab(0);
+</script></body></html>
