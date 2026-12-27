@@ -1,0 +1,8 @@
+graphs=41 independent_starts=3690 answers=16980 masks_including_empty=19052
+H losing_answers max_min_size all_requests_blocked max_block_size
+1 15194 2 2957 2
+2 11170 4 2160 4
+3 8486 6 1501 6
+4 4927 8 749 8
+5 1569 9 125 8
+6 288 10 28 7

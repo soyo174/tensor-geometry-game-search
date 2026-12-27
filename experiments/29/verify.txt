@@ -1,0 +1,4 @@
+isolated_arm_pairs=4
+extension_instances=372 successor_entries=7992
+tight_candidates=371 tight_minimal=5
+clock_cases=9 horizon_checks=69
